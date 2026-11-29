@@ -143,7 +143,7 @@ textarea.field{resize:vertical;line-height:1.5}
 .play{border:0;background:none;color:var(--muted);cursor:pointer;font-size:10px;padding:2px 4px;line-height:1;border-radius:4px}
 .play:hover{color:var(--accent);background:var(--raised)}
 /* Monat: kompakte, farbig gefüllte Kästchen wie im Kalender */
-.pcard.mini{display:flex;align-items:center;border:0;border-left:3px solid var(--line-2);border-radius:5px;padding:3px 6px;font-size:11.5px;background:var(--raised)}
+.pcard.mini{flex:0 0 auto;display:flex;align-items:center;border:0;border-left:3px solid var(--line-2);border-radius:5px;padding:3px 6px;font-size:11.5px;background:var(--raised)}
 .pcard.mini::before{display:none}
 .pcard.mini.hasq{background:color-mix(in srgb,var(--qc) 22%,var(--panel));border-left-color:var(--qc)}
 .pcard.mini:hover{background:color-mix(in srgb,var(--line-2) 70%,var(--panel))}
@@ -519,7 +519,7 @@ const LS='quest-app-v1', UIKEY='quest-ui-v1';
 const VIEWS={heute:'Heute',plan:'Plan',kalender:'Kalender',fokus:'Fokus',quests:'Quests',review:'Review'};
 const VKEYS={heute:'1',plan:'2',kalender:'3',fokus:'F',quests:'4',review:'5'};
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
-const APP_VERSION='1.11';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
+const APP_VERSION='1.12';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const blankSettings=()=>({theme:'auto',weeklyTarget:20,vision:''});
 const blank=()=>({v:2,quests:[],tasks:[],milestones:[],sessions:[],recurring:[],logs:[],running:null,reviews:{},settings:blankSettings(),updatedAt:0});
@@ -592,7 +592,7 @@ const activeQuests=()=>S.quests.filter(q=>!q.archived);
 const pill=id=>`<span class="pill" style="--qc:${qColor(id)}" title="${esc(qName(id))}"><span class="pn">${esc(qName(id))}</span></span>`;
 const CHECK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
 const CHEV='<svg viewBox="0 0 10 10"><path d="M3 1.5L6.5 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-const target=()=>Math.max(0,+S.settings.weeklyTarget||0)*3600;
+const target=()=>0; // Wochenziel abgeschafft
 
 function taskSec(t){let s=t.seconds||0;if(S.running&&S.running.taskId===t.id)s+=(Date.now()-S.running.startedAt)/1000;return s}
 function sessionsBetween(a,b){
@@ -620,7 +620,7 @@ function stopTimer(){
   if(t&&now-S.running.startedAt>1500){t.seconds=(t.seconds||0)+(now-S.running.startedAt)/1000;S.sessions.push({id:uid(),q:t.questId||null,t:t.id,s:S.running.startedAt,e:now})}
   S.running=null;
 }
-function startTimer(id){stopTimer();S.running={taskId:id,startedAt:Date.now()}}
+function startTimer(id){stopTimer();const t=task(id);if(t&&!t.day){t.day=today();t.order=nextOrder(t.day)}S.running={taskId:id,startedAt:Date.now()}}
 function nextOrder(day){const l=S.tasks.filter(t=>t.day===day&&!t.doneAt);return l.length?Math.max(...l.map(t=>t.order))+1:0}
 function addTask(title,questId,day,front){
   title=(title||'').trim();if(!title)return null;
@@ -643,16 +643,19 @@ function moveTask(id,day,beforeId){
   list.splice(i,0,t);list.forEach((x,j)=>x.order=j);commit();
 }
 function delTask(id){const t=task(id);if(!t)return;if(S.running&&S.running.taskId===id)S.running=null;S.tasks=S.tasks.filter(x=>x.id!==id);
-  if(!Array.isArray(S.trash))S.trash=[];S.trash.push(Object.assign({},t,{deletedAt:Date.now()}));if(hoverId===id)hoverId=null;
+  const ses=S.sessions.filter(x=>x.t===id);S.sessions=S.sessions.filter(x=>x.t!==id);
+  if(!Array.isArray(S.trash))S.trash=[];S.trash.push(Object.assign({},t,{deletedAt:Date.now(),ses}));if(hoverId===id)hoverId=null;
   commit();toast('Aufgabe gelöscht',()=>restoreTask(id))}
-function restoreTask(id){const x=(S.trash||[]).find(y=>y.id===id);if(!x)return;S.trash=S.trash.filter(y=>y!==x);const t=Object.assign({},x);delete t.deletedAt;if(!task(t.id))S.tasks.push(t);commit()}
+function restoreTask(id){const x=(S.trash||[]).find(y=>y.id===id);if(!x)return;S.trash=S.trash.filter(y=>y!==x);const t=Object.assign({},x);delete t.deletedAt;delete t.ses;if(!task(t.id))S.tasks.push(t);
+  (x.ses||[]).forEach(z=>{if(!S.sessions.some(y=>y.id===z.id))S.sessions.push(z)});commit()}
 // Versteckter Papierkorb: gelöschte Aufgaben 7 Tage lang wiederherstellbar (Strg K → Papierkorb)
 function openTrash(){
   const list=[...(S.trash||[])].sort((a,b)=>b.deletedAt-a.deletedAt);
   modal(`<div class="card form"><div class="label">Papierkorb · ${list.length}</div><div class="meta">Gelöschte Aufgaben bleiben 7 Tage hier und verschwinden dann von selbst.</div>
     <div class="tlist" style="max-height:50vh;overflow:auto">${list.map(t=>`<div class="ibrow"><span class="ibt">${esc(t.title)}</span><span class="meta">${fmtDM(dayKey(t.deletedAt))}</span><button type="button" class="btn sm" data-rest="${t.id}">Wiederherstellen</button></div>`).join('')||'<div class="empty">Leer.</div>'}</div>
-    <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="trC">Schließen</button></div></div>`);
+    <div class="row between">${list.length?'<button type="button" class="btn sm ghost danger" id="trEmpty">Papierkorb leeren</button>':'<span></span>'}<button type="button" class="btn" id="trC">Schließen</button></div></div>`);
   $('#trC').onclick=closeModal;
+  const te=$('#trEmpty');if(te)te.onclick=()=>{if(!confirm('Papierkorb endgültig leeren?'))return;S.trash=[];commit();openTrash()};
   document.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>{restoreTask(b.dataset.rest);openTrash()});
 }
 function focusTask(id){focusId=id;go('fokus')}
@@ -1211,8 +1214,6 @@ function vReview(){
   const ms=S.milestones.filter(x=>{const d=keyToDate(x.date).getTime();return d>=a&&d<b});
   const d=q-qp;
   const dayQ=days.map(dd=>qsum(sessionsBetween(...dayRange(dd))));
-  const soll=tg*elapsed/7,diff=q-soll;
-  const paceText=!tg||!elapsed?'':reviewOffset===0?(Math.abs(diff)<900?'genau im Plan':`${fmtH(Math.abs(diff))} ${diff>0?'vor':'hinter'} dem Plan`):(q>=tg?'Ziel erreicht':`${fmtH(tg-q)} unter dem Ziel`);
   return `<div class="top"><div><div class="label">Wochen-Review · ${fmtDM(ws)} – ${fmtDM(addDays(ws,6))}</div><h1>Wie viel hat die Woche deine Quests vorangebracht?</h1></div>
     <div class="row"><button class="btn sm ghost" data-rv="-1" aria-label="Vorige Woche">←</button><button class="btn sm" data-rv="0">Diese Woche</button><button class="btn sm ghost" data-rv="1" aria-label="Nächste Woche">→</button></div></div>
   <div class="kpis">
@@ -1235,7 +1236,7 @@ function vReview(){
   </div>
   <div class="card"><div class="label" style="margin-bottom:8px">Wochenverlauf</div>
     <div class="pace"><div class="pace-c">${paceChart(dayQ,tg,elapsed)}</div>
-      <div class="pace-t">${paceText?`<b>${paceText}</b>`:''}<span class="meta">Fläche: deine Quest-Stunden, Tag für Tag aufaddiert.</span><span class="meta">Gestrichelt: gleichmäßiger Weg zum Wochenziel${tg?`, also ${fmtDec(tg/7)}h pro Tag`:' (kein Ziel gesetzt)'}.</span><span class="meta">Jeden Montag beginnt es wieder bei 0.</span></div></div>
+      <div class="pace-t"><span class="meta">Deine Quest-Stunden, Tag für Tag aufaddiert.</span><span class="meta">Jeden Montag beginnt es wieder bei 0.</span></div></div>
     <button class="fold ${ui.rvWeeks?'open':''}" id="rvWeeks" style="margin-top:10px">${CHEV}<span class="label">Letzte 8 Wochen im Vergleich</span></button>
     ${ui.rvWeeks?`<div class="meta" style="margin:4px 0 6px">Jeder Balken ist eine ganze Woche. Linie = Durchschnitt der letzten 4 Wochen.</div>${weeksChart(weekSeries(8,reviewOffset),tg)}`:''}</div>
   ${ms.length?`<div class="card"><div class="label" style="margin-bottom:6px">Erreichte Meilensteine</div>${ms.map(x=>`<div class="ms"><span class="t">${esc(x.title)}</span><span class="meta">${esc(qName(x.questId))}</span></div>`).join('')}</div>`:''}
@@ -1493,7 +1494,6 @@ function editQuest(id,mode){
 }
 function openSettings(){
   modal(`<form class="card form" id="st"><div class="label">Einstellungen</div>
-    <label>Wochenziel Quest-Stunden<input class="field" id="stTg" type="number" min="0" step="1" value="${S.settings.weeklyTarget}"></label>
     <label>Darstellung<select class="field" id="stTh">${[['auto','Wie das System'],['dark','Dunkel'],['light','Hell']].map(([v,l])=>`<option value="${v}" ${S.settings.theme===v?'selected':''}>${l}</option>`).join('')}</select></label>
     <div style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px">
       <span class="label">Konto</span>
@@ -1510,7 +1510,7 @@ function openSettings(){
     </div>
     <div class="row between"><button type="button" class="btn sm ghost" id="stTrash" style="color:var(--muted)">Papierkorb${(S.trash||[]).length?' · '+S.trash.length:''}</button><span class="row"><button type="button" class="btn ghost" id="stC">Abbrechen</button><button class="btn accent">Speichern</button></span></div></form>`);
   $('#stC').onclick=closeModal;$('#stTrash').onclick=openTrash;
-  $('#st').onsubmit=e=>{e.preventDefault();S.settings.weeklyTarget=Math.max(0,+$('#stTg').value||0);S.settings.theme=$('#stTh').value;closeModal();commit()};
+  $('#st').onsubmit=e=>{e.preventDefault();S.settings.theme=$('#stTh').value;closeModal();commit()};
   const out=$('#stOut');if(out)out.onclick=async()=>{await sb.auth.signOut();sbUser=null;setSync('Abgemeldet, nur lokal');closeModal();render()};
   const inn=$('#stIn');if(inn)inn.onclick=()=>showLogin();
   const msg=t=>{$('#stMsg').textContent=t};

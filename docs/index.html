@@ -387,9 +387,9 @@ main.fit>.wrap>.wk{flex:1}
 
 /* Quest-Auswahl als farbige Chips */
 .qpick{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.qp{display:inline-flex;align-items:center;height:26px;min-width:26px;border:1px solid transparent;background:none;border-radius:99px;padding:0 6px;cursor:pointer;font-size:12px;color:var(--fg)}
-.qp .qpl{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .22s ease,opacity .18s ease,margin .22s ease}
-.qp:hover .qpl,.qp.on .qpl{max-width:180px;opacity:1;margin-left:6px}
+.qp{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid transparent;background:none;border-radius:50%;padding:0;cursor:pointer}
+.qpname{width:150px;margin-left:4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.qpname.hov{color:var(--muted)}
 .qp .dot{width:12px;height:12px}
 .qp:hover{background:var(--raised)}
 
@@ -521,7 +521,7 @@ const LS='quest-app-v1', UIKEY='quest-ui-v1';
 const VIEWS={heute:'Heute',plan:'Plan',kalender:'Kalender',fokus:'Fokus',quests:'Quests',review:'Review'};
 const VKEYS={heute:'1',plan:'2',kalender:'3',fokus:'F',quests:'4',review:'5'};
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
-const APP_VERSION='1.13';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
+const APP_VERSION='1.14';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const blankSettings=()=>({theme:'auto',weeklyTarget:20,vision:''});
 const blank=()=>({v:2,quests:[],tasks:[],milestones:[],sessions:[],recurring:[],logs:[],running:null,reviews:{},settings:blankSettings(),updatedAt:0});
@@ -739,9 +739,13 @@ function layoutView(){
     const st=body.querySelector('.bl-strip');if(st)st.dataset.sk='plan:backlog'}
 }
 // Quest-Auswahl als farbige Chips; Wert lesen mit qpVal('#id')
-const questPicker=(id,sel)=>`<div class="qpick" id="${id}" role="radiogroup" aria-label="Quest">${[{id:'',title:'Andere',color:'var(--other)'},...activeQuests()].map(q=>`<button type="button" role="radio" aria-checked="${(sel||'')===q.id}" class="qp ${(sel||'')===q.id?'on':''}" data-qp="${q.id}" style="--qc:${q.color}" aria-label="${esc(q.title)}"><span class="dot"></span><span class="qpl">${esc(q.title)}</span></button>`).join('')}</div>`;
+const questPicker=(id,sel)=>`<div class="qpick" id="${id}" role="radiogroup" aria-label="Quest">${[{id:'',title:'Andere',color:'var(--other)'},...activeQuests()].map(q=>`<button type="button" role="radio" aria-checked="${(sel||'')===q.id}" class="qp ${(sel||'')===q.id?'on':''}" data-qp="${q.id}" data-qn="${esc(q.title)}" style="--qc:${q.color}" aria-label="${esc(q.title)}"><span class="dot"></span></button>`).join('')}<span class="qpname">${esc(sel&&quest(sel)?quest(sel).title:'Andere')}</span></div>`;
 const qpVal=sel=>document.querySelector(sel+' .qp.on')?.dataset.qp||'';
-document.addEventListener('click',e=>{const b=e.target.closest('[data-qp]');if(!b)return;b.parentElement.querySelectorAll('.qp').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qp]');if(!b)return;b.parentElement.querySelectorAll('.qp').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))});qpName(b.parentElement)});
+// Name neben den Punkten: zeigt die Quest unter der Maus, sonst die gewählte
+const qpName=(pk,b)=>{const n=pk&&pk.querySelector('.qpname');if(!n)return;b=b||pk.querySelector('.qp.on');n.textContent=b?b.dataset.qn:'';n.classList.toggle('hov',!!b&&!b.classList.contains('on'))};
+document.addEventListener('mouseover',e=>{const b=e.target.closest('[data-qp]');if(b)qpName(b.parentElement,b)});
+document.addEventListener('mouseout',e=>{const b=e.target.closest('[data-qp]');if(b&&!b.contains(e.relatedTarget))qpName(b.parentElement)});
 // Schalter, ob neue Aufgaben oben oder unten eingefügt werden (gilt überall)
 const posToggle=()=>`<span class="pos" role="group" aria-label="Neue Aufgaben einfügen"><button type="button" data-pos="top" class="${ui.addPos==='top'?'on':''}" title="Oben einfügen" aria-label="Oben einfügen">⤒</button><button type="button" data-pos="bottom" class="${ui.addPos!=='top'?'on':''}" title="Unten einfügen" aria-label="Unten einfügen">⤓</button></span>`;
 

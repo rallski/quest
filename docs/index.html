@@ -275,6 +275,11 @@ main.fit>.wrap>.wk{flex:1}
 .cmd-list{max-height:50vh;overflow:auto;margin-top:8px}
 .cmd-item{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:7px;cursor:pointer}
 .cmd-item.sel{background:var(--raised)}
+.cmd-item>span:first-child{display:flex;align-items:center;gap:8px;min-width:0}
+.cmd-item.cur{opacity:.55}
+.cmd-group{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--qc,var(--muted));padding:12px 10px 4px}
+.cmd-group .dot{width:7px;height:7px}
+.cmd-group:first-child{padding-top:4px}
 .form{display:grid;gap:12px}
 .form label{font-size:12px;color:var(--muted);display:grid;gap:4px}
 .form .row label{flex:1;min-width:120px}
@@ -479,7 +484,7 @@ const LS='quest-app-v1', UIKEY='quest-ui-v1';
 const VIEWS={heute:'Heute',plan:'Plan',kalender:'Kalender',fokus:'Fokus',quests:'Quests',review:'Review'};
 const VKEYS={heute:'1',plan:'2',kalender:'3',fokus:'F',quests:'4',review:'5'};
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
-const APP_VERSION='1.04';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
+const APP_VERSION='1.05';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const blankSettings=()=>({theme:'auto',weeklyTarget:20,vision:''});
 const blank=()=>({v:2,quests:[],tasks:[],milestones:[],sessions:[],recurring:[],logs:[],running:null,reviews:{},settings:blankSettings(),updatedAt:0});
@@ -1538,8 +1543,11 @@ function addTimeModal(){
   setTimeout(()=>inp.focus(),0);
 }
 function pickTask(){
-  const list=[...queue(),...backlog()];
-  openPalette(list.map(t=>({label:t.title,hint:qName(t.questId),run:()=>focusTask(t.id)})),'Welche Aufgabe willst du fokussieren?');
+  const td=today(),list=[...queue(),...backlog()].filter((t,i,a)=>a.indexOf(t)===i);
+  const order=[...activeQuests().map(q=>q.id),null];const rank=t=>{const i=order.indexOf(t.questId||null);return i<0?order.length:i};
+  const items=list.map((t,i)=>({t,i})).sort((a,b)=>rank(a.t)-rank(b.t)||a.i-b.i).map(({t})=>({label:t.title,
+    hint:!t.day?'Backlog':t.day<td?'von früher':'heute',group:qName(t.questId),color:qColor(t.questId),cur:t.id===focusId,run:()=>focusTask(t.id)}));
+  openPalette(items,'Aufgabe suchen …');
 }
 function openPalette(items,ph){
   items=items||[
@@ -1557,14 +1565,15 @@ function openPalette(items,ph){
     {label:'Einführung noch einmal zeigen',run:()=>openTour(0)},
     ...queue().map(t=>({label:'Fokus: '+t.title,hint:qName(t.questId),run:()=>focusTask(t.id)}))
   ];
-  let sel=0,filtered=items;
+  const first=l=>Math.max(0,l.findIndex(it=>!it.cur));
+  let filtered=items,sel=first(items);
   modal(`<div class="card cmd"><input id="cmdI" placeholder="${esc(ph||'Befehl oder Aufgabe suchen …')}" autocomplete="off" aria-label="Suchen"><div class="cmd-list" id="cmdL"></div></div>`);
-  const draw=()=>{$('#cmdL').innerHTML=filtered.map((it,i)=>`<div class="cmd-item ${i===sel?'sel':''}" data-i="${i}"><span>${esc(it.label)}</span><span class="meta">${esc(it.hint||'')}</span></div>`).join('')||'<div class="muted" style="padding:8px 10px">Nichts gefunden.</div>';
+  const draw=()=>{$('#cmdL').innerHTML=filtered.map((it,i)=>`${it.group&&it.group!==filtered[i-1]?.group?`<div class="cmd-group"><span class="dot" style="--qc:${it.color}"></span>${esc(it.group)}</div>`:''}<div class="cmd-item ${i===sel?'sel':''} ${it.cur?'cur':''}" data-i="${i}" ${it.color?`style="--qc:${it.color}"`:''}><span>${it.color?'<span class="dot"></span> ':''}${esc(it.label)}</span><span class="meta">${esc(it.cur?'gerade im Fokus':it.hint||'')}</span></div>`).join('')||'<div class="muted" style="padding:8px 10px">Nichts gefunden.</div>';
     document.querySelectorAll('.cmd-item').forEach(el=>el.onclick=()=>{const it=filtered[+el.dataset.i];closeModal();it.run()});
     document.querySelector('.cmd-item.sel')?.scrollIntoView({block:'nearest'})};
   draw();
   const inp=$('#cmdI');
-  inp.oninput=()=>{const q=inp.value.toLowerCase();filtered=items.filter(it=>(it.label+' '+(it.hint||'')).toLowerCase().includes(q));sel=0;draw()};
+  inp.oninput=()=>{const q=inp.value.toLowerCase();filtered=items.filter(it=>(it.label+' '+(it.hint||'')).toLowerCase().includes(q));sel=first(filtered);draw()};
   inp.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,filtered.length-1);draw()}else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);draw()}else if(e.key==='Enter'){e.preventDefault();const it=filtered[sel];if(it){closeModal();it.run()}}};
   setTimeout(()=>inp.focus(),0);
 }

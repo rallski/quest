@@ -15,7 +15,7 @@ Der Nutzer spricht Deutsch, ist kein Entwickler und möchte eine schlichte, gut 
 - **Notion:** Seite „Quest-Zentrale“ mit Datenbank „Material“ für Notizen, Transkripte, Links. Die Quest-App plant, Notion enthält die Arbeit. Dazu die private Seite „Mein Assistent – Zielbild“ (Plan für einen persönlichen Assistenten mit Notion als Wissensbasis); vor Arbeit an diesem Thema zuerst lesen.
 
 ## Datenmodell (state)
-quests (id, title, desc, target, color, icon, notes, tracking, archived), tasks (id, title, questId, day, order, seconds, doneAt, notes, recurId, exercises), sessions (id, q, t, s, e), recurring (Regeln mit freq/interval/days/pin/start/end/made/exercises), logs (Fortschritt: type reps|hold|count, unit, vals), milestones, reviews, settings (weeklyTarget, vision, theme).
+quests (id, title, desc, target, color, icon, notes, tracking, archived), tasks (id, title, questId, day, order, seconds, doneAt, notes, recurId, exercises), sessions (id, q, t, s, e), recurring (Regeln mit freq/interval/days/pin/start/end/made/exercises), logs (Fortschritt: type reps|hold|count, unit, vals), milestones, reviews, settings (weeklyTarget, vision, theme), trash (gelöschte Aufgaben mit deletedAt, 7 Tage; versteckt, nur über Strg K → Papierkorb).
 
 ## Arbeitsweise
 - Echte Nutzerdaten nur lesen; ändern nur auf ausdrücklichen Wunsch und dann `updated_at` und `state.updatedAt` hochsetzen. Tests nie mit dem Konto des Nutzers, sondern lokal ohne Anmeldung.

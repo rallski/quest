@@ -96,6 +96,9 @@ textarea.field{resize:vertical;line-height:1.5}
 .tlist{display:grid;gap:4px}
 .task{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:var(--raised);border:1px solid transparent;cursor:grab;min-width:0}
 .task:hover{border-color:var(--line-2)}
+.task.hasq:not(.done):not(.first){background:color-mix(in srgb,var(--qc) 22%,var(--panel));border:0;border-left:3px solid var(--qc);padding-left:9px}
+.task.hasq:not(.done):not(.first):hover{background:color-mix(in srgb,var(--qc) 34%,var(--panel))}
+.task.first.hasq{border-left:3px solid var(--qc)}
 .task.drag-over{border-color:var(--accent);border-style:dashed}
 .task.dragging{opacity:.4}
 .task .body{flex:1;min-width:0;cursor:pointer;display:grid;gap:2px}
@@ -136,22 +139,23 @@ textarea.field{resize:vertical;line-height:1.5}
 .col.today .col-head{border-bottom-color:var(--accent)}
 .col-head b{font-weight:600;font-size:13px}
 .col input{font-size:12.5px;padding:6px 8px;border:1px solid var(--line);background:var(--panel);border-radius:7px;width:100%}
-.pcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 9px;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:6px;cursor:grab;font-size:12.5px;position:relative}
-.pcard::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--qc,transparent)}
-.pcard:hover{border-color:var(--line-2)}
-.pcard .t{overflow-wrap:break-word;hyphens:auto;cursor:pointer;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pcard{background:var(--raised);border:0;border-left:3px solid var(--line-2);border-radius:6px;padding:6px 8px;display:flex;align-items:center;min-width:0;gap:7px;cursor:grab;font-size:12.5px;position:relative}
+.pcard.hasq{background:color-mix(in srgb,var(--qc) 22%,var(--panel));border-left-color:var(--qc)}
+.pcard:hover{background:color-mix(in srgb,var(--line-2) 70%,var(--panel))}
+.pcard.hasq:hover{background:color-mix(in srgb,var(--qc) 34%,var(--panel))}
+.pcard>.meta{flex:0 0 auto;font-size:10.5px}
+.pcard .t{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto;cursor:pointer;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pcard .foot>.row{flex:1;min-width:0}
 .pcard .pill{min-width:0;flex:0 1 auto}
 .pcard .foot{display:flex;align-items:center;gap:6px;justify-content:space-between}
 .pcard.done{opacity:.45;cursor:default}
 .pcard.done .t{text-decoration:line-through}
-.pcard.drag-over{border-color:var(--accent);border-style:dashed}
+.pcard.drag-over{outline:1px dashed var(--accent)}
 .pcard .check{width:15px;height:15px}
 .pcard .check svg{width:9px;height:9px}
 .backlog{display:flex;gap:16px;align-items:flex-start}
 .bl-add{flex:0 0 270px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .bl-in{display:flex;gap:6px}.bl-in input{flex:1;min-width:0}
-.bl-add .qp{padding:3px 7px;font-size:11.5px}
 .bl-strip{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;align-items:flex-start;padding-bottom:6px;scrollbar-width:thin;overscroll-behavior-x:contain}
 .bl-strip .pcard{flex:0 0 190px}
 .bl-strip .empty{padding:8px}
@@ -181,6 +185,8 @@ main.fit>.wrap>.wk{flex:1}
   .vbody.plansplit>.week .coltop{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;flex-direction:column;gap:5px;margin:-4px -4px 0;padding:4px 4px 4px}
   .vbody.plansplit>.week.mode-monat{grid-template-rows:auto repeat(var(--rows),minmax(80px,1fr));align-content:stretch}
   .vbody.plansplit>.week.mode-monat .col{min-height:0;overflow:hidden}
+  .vbody.plansplit>.week.mode-monat .mlist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  .vbody.plansplit>.week.mode-monat .mlist::-webkit-scrollbar{display:none}
   .vbody.plansplit>.week.mode-monat .coltop{position:static;background:none;margin:0;padding:0}
   .vbody.plansplit>.backlog{flex:0 0 auto;max-height:40%;overflow-y:auto}
 }
@@ -288,9 +294,10 @@ main.fit>.wrap>.wk{flex:1}
 .cmd-item{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
 .cmd-item:hover{border-color:var(--line-2)}
 .cmd-item.sel{background:var(--raised)}
-.cmd-item.qbar{position:relative;border-color:var(--line);margin:4px 0;padding-left:12px}
-.cmd-item.qbar:hover,.cmd-item.qbar.sel{border-color:var(--line-2)}
-.cmd-item.qbar::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--qc)}
+.cmd-item.qbar{border:0;border-left:3px solid var(--line-2);border-radius:6px;margin:4px 0;background:var(--raised)}
+.cmd-item.qbar.hasq{border-left-color:var(--qc);background:color-mix(in srgb,var(--qc) 22%,var(--panel))}
+.cmd-item.qbar:hover,.cmd-item.qbar.sel{background:color-mix(in srgb,var(--line-2) 70%,var(--panel))}
+.cmd-item.qbar.hasq:hover,.cmd-item.qbar.hasq.sel{background:color-mix(in srgb,var(--qc) 36%,var(--panel))}
 .cmd-item>span:first-child{display:flex;align-items:center;gap:8px;min-width:0}
 .cmd-item.cur .cmd-l,.cmd-item.cur .meta{opacity:.55}
 .cmd.nosearch #cmdI{position:absolute;opacity:0;height:0;width:0;padding:0;border:0;pointer-events:none}
@@ -373,13 +380,15 @@ main.fit>.wrap>.wk{flex:1}
 
 /* Quest-Auswahl als farbige Chips */
 .qpick{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.qp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:var(--raised);border-radius:99px;padding:4px 10px;font-size:12.5px;cursor:pointer;color:var(--muted);max-width:100%}
+.qp{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid transparent;background:none;border-radius:50%;padding:0;cursor:pointer;position:relative}
+.qp .dot{width:12px;height:12px}
+.qp:hover{background:var(--raised)}
+.qp[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--fg);color:var(--bg);font-size:11.5px;padding:3px 8px;border-radius:6px;pointer-events:none;z-index:30}
 .qp:hover{color:var(--fg)}
 .qp .dot{background:var(--qc)}
-.qp.on{border-color:var(--qc);color:var(--fg);background:color-mix(in srgb,var(--qc) 16%,var(--panel))}
+.qp.on{border-color:var(--qc);background:color-mix(in srgb,var(--qc) 16%,var(--panel))}
 .qpl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.addline .qp{padding:4px 8px}
-.addline .qp:not(.on) .qpl{display:none}
+.qpick{gap:2px}
 .side-keys{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
 .side-keys kbd{justify-self:end}
 .qmeta{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -424,11 +433,13 @@ main.fit>.wrap>.wk{flex:1}
 .week.mode-tag{grid-template-columns:minmax(0,560px)}
 .week.mode-monat{grid-template-columns:repeat(7,minmax(105px,1fr));gap:6px}
 .week.mode-monat .col{min-height:118px;border:1px solid var(--line);background:var(--panel);padding:6px;gap:4px}
+.mlist{display:flex;flex-direction:column;gap:3px}
 .week.mode-monat .col.today{border-color:var(--accent)}
 .week.mode-monat .col.outside{opacity:.4}
 .week.mode-monat .col-head{border-bottom:0;padding:0 2px 2px;margin:0}
-.week.mode-monat .pcard{padding:4px 6px;font-size:11.5px;gap:2px}
-.week.mode-monat .pcard .foot{display:none}
+.week.mode-monat .pcard{padding:3px 6px;font-size:11.5px;gap:5px}
+.week.mode-monat .pcard .check{display:none}
+.week.mode-monat .pcard .t{-webkit-line-clamp:1}
 .wdhead{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:0 4px}
 .pday{border:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:0}
 .pday:hover{color:var(--accent)}
@@ -504,7 +515,7 @@ const LS='quest-app-v1', UIKEY='quest-ui-v1';
 const VIEWS={heute:'Heute',plan:'Plan',kalender:'Kalender',fokus:'Fokus',quests:'Quests',review:'Review'};
 const VKEYS={heute:'1',plan:'2',kalender:'3',fokus:'F',quests:'4',review:'5'};
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
-const APP_VERSION='1.09';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
+const APP_VERSION='1.10';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const blankSettings=()=>({theme:'auto',weeklyTarget:20,vision:''});
 const blank=()=>({v:2,quests:[],tasks:[],milestones:[],sessions:[],recurring:[],logs:[],running:null,reviews:{},settings:blankSettings(),updatedAt:0});
@@ -518,6 +529,8 @@ function fix(n){
   if(!n.reviews||typeof n.reviews!=='object')n.reviews={};
   n.sessions.forEach(s=>{if(!s.id)s.id=uid()});
   for(const k of ['quests','tasks','milestones','sessions','recurring','logs'])n[k]=n[k].filter(x=>x&&typeof x==='object'&&okId(x.id));
+  if(!Array.isArray(n.trash))n.trash=[];
+  n.trash=n.trash.filter(x=>x&&typeof x==='object'&&okId(x.id)&&x.deletedAt>Date.now()-7*DAY);
   n.quests.forEach((q,i)=>{if(!okColor(q.color))q.color=COLORS[i%COLORS.length]});
   for(const x of [...n.tasks,...n.recurring,...n.milestones,...n.logs])for(const f of ['questId','recurId','taskId'])if(x[f]!=null&&!okId(x[f]))x[f]=null;
   for(const x of n.sessions)for(const f of ['q','t'])if(x[f]!=null&&!okId(x[f]))x[f]=null;
@@ -625,7 +638,19 @@ function moveTask(id,day,beforeId){
   let i=beforeId?list.findIndex(x=>x.id===beforeId):-1;if(i<0)i=list.length;
   list.splice(i,0,t);list.forEach((x,j)=>x.order=j);commit();
 }
-function delTask(id){const t=task(id);if(!t)return;if(S.running&&S.running.taskId===id)S.running=null;S.tasks=S.tasks.filter(x=>x.id!==id);commit();toast('Aufgabe gelöscht',()=>{S.tasks.push(t);commit()})}
+function delTask(id){const t=task(id);if(!t)return;if(S.running&&S.running.taskId===id)S.running=null;S.tasks=S.tasks.filter(x=>x.id!==id);
+  if(!Array.isArray(S.trash))S.trash=[];S.trash.push(Object.assign({},t,{deletedAt:Date.now()}));if(hoverId===id)hoverId=null;
+  commit();toast('Aufgabe gelöscht',()=>restoreTask(id))}
+function restoreTask(id){const x=(S.trash||[]).find(y=>y.id===id);if(!x)return;S.trash=S.trash.filter(y=>y!==x);const t=Object.assign({},x);delete t.deletedAt;if(!task(t.id))S.tasks.push(t);commit()}
+// Versteckter Papierkorb: gelöschte Aufgaben 7 Tage lang wiederherstellbar (Strg K → Papierkorb)
+function openTrash(){
+  const list=[...(S.trash||[])].sort((a,b)=>b.deletedAt-a.deletedAt);
+  modal(`<div class="card form"><div class="label">Papierkorb · ${list.length}</div><div class="meta">Gelöschte Aufgaben bleiben 7 Tage hier und verschwinden dann von selbst.</div>
+    <div class="tlist" style="max-height:50vh;overflow:auto">${list.map(t=>`<div class="ibrow"><span class="ibt">${esc(t.title)}</span><span class="meta">${fmtDM(dayKey(t.deletedAt))}</span><button type="button" class="btn sm" data-rest="${t.id}">Wiederherstellen</button></div>`).join('')||'<div class="empty">Leer.</div>'}</div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="trC">Schließen</button></div></div>`);
+  $('#trC').onclick=closeModal;
+  document.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>{restoreTask(b.dataset.rest);openTrash()});
+}
 function focusTask(id){focusId=id;go('fokus')}
 function go(v){if(v==='plan'){planAnchor=today();if(isPhone()&&ui.planMode==='woche')ui.planMode='3tage'}if(v==='kalender'&&view!=='kalender'){ui.calMode='woche';calDay=today()}view=v;if(location.hash.slice(1)!==v)location.hash=v;skMap={};render();$('#app').scrollTop=0}
 function newQuest(title){title=(title||'').trim();if(!title)return;const used=S.quests.map(q=>q.color);const q={id:uid(),title,desc:'',target:0,color:COLORS.find(c=>!used.includes(c))||COLORS[S.quests.length%COLORS.length],archived:false};S.quests.push(q);commit();return q}
@@ -705,7 +730,7 @@ function layoutView(){
     const st=body.querySelector('.bl-strip');if(st)st.dataset.sk='plan:backlog'}
 }
 // Quest-Auswahl als farbige Chips; Wert lesen mit qpVal('#id')
-const questPicker=(id,sel)=>`<div class="qpick" id="${id}" role="radiogroup" aria-label="Quest">${[{id:'',title:'Andere',color:'var(--other)'},...activeQuests()].map(q=>`<button type="button" role="radio" aria-checked="${(sel||'')===q.id}" class="qp ${(sel||'')===q.id?'on':''}" data-qp="${q.id}" style="--qc:${q.color}" title="${esc(q.title)}"><span class="dot"></span>${q.icon?esc(q.icon)+' ':''}<span class="qpl">${esc(q.title)}</span></button>`).join('')}</div>`;
+const questPicker=(id,sel)=>`<div class="qpick" id="${id}" role="radiogroup" aria-label="Quest">${[{id:'',title:'Andere',color:'var(--other)'},...activeQuests()].map(q=>`<button type="button" role="radio" aria-checked="${(sel||'')===q.id}" class="qp ${(sel||'')===q.id?'on':''}" data-qp="${q.id}" style="--qc:${q.color}" aria-label="${esc(q.title)}" data-tip="${esc(q.title)}"><span class="dot"></span></button>`).join('')}</div>`;
 const qpVal=sel=>document.querySelector(sel+' .qp.on')?.dataset.qp||'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qp]');if(!b)return;b.parentElement.querySelectorAll('.qp').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))})});
 // Schalter, ob neue Aufgaben oben oder unten eingefügt werden (gilt überall)
@@ -730,9 +755,9 @@ function renderSide(){
 
 function taskRow(t,opts={}){
   const run=S.running&&S.running.taskId===t.id;const sec=taskSec(t);
-  return `<div class="task ${t.doneAt?'done':''} ${opts.first?'first':''}" draggable="${t.doneAt?'false':'true'}" data-id="${t.id}" data-day="${t.day||''}">
+  return `<div class="task ${t.questId?'hasq':''} ${t.doneAt?'done':''} ${opts.first?'first':''}" style="--qc:${qColor(t.questId)}" title="${esc(qName(t.questId))}" draggable="${t.doneAt?'false':'true'}" data-id="${t.id}" data-day="${t.day||''}">
     <button class="check ${t.doneAt?'on':''}" data-check="${t.id}" aria-label="${t.doneAt?'Wieder öffnen':'Als erledigt markieren'}">${CHECK}</button>
-    <span class="body" data-edit="${t.id}">${opts.first?'<span class="label" style="color:var(--accent)">Jetzt dran</span>':''}<span class="t">${esc(t.title)}</span>${opts.pill!==false?`<span>${pill(t.questId)}</span>`:''}</span>
+    <span class="body" data-edit="${t.id}">${opts.first?'<span class="label" style="color:var(--accent)">Jetzt dran</span>':''}<span class="t">${esc(t.title)}</span></span>
     <span class="meta" ${run?`data-live-task="${t.id}" style="color:var(--accent)"`:''}>${sec>=30||run?fmtH(sec):''}</span>
     ${t.doneAt?'':`<span class="acts">${opts.today?'':`<button class="btn sm ghost" data-today="${t.id}">Heute</button>`}<button class="btn sm ghost" data-focus="${t.id}">Fokus</button></span>`}
   </div>`;
@@ -802,9 +827,10 @@ function questOptions(sel){return `<option value="">Andere (ohne Quest)</option>
 
 function planCard(t){
   const run=S.running&&S.running.taskId===t.id;const sec=taskSec(t);
-  return `<div class="pcard ${t.doneAt?'done':''}" style="--qc:${t.questId?qColor(t.questId):'transparent'}" draggable="${t.doneAt?'false':'true'}" data-id="${t.id}" data-day="${t.day||''}">
+  return `<div class="pcard ${t.questId?'hasq':''} ${t.doneAt?'done':''}" style="--qc:${qColor(t.questId)}" draggable="${t.doneAt?'false':'true'}" data-id="${t.id}" data-day="${t.day||''}" title="${esc(qName(t.questId))}">
+    <button class="check ${t.doneAt?'on':''}" data-check="${t.id}" aria-label="${t.doneAt?'Wieder öffnen':'Erledigt'}">${CHECK}</button>
     <span class="t" data-edit="${t.id}">${esc(t.title)}</span>
-    <span class="foot"><span class="row" style="gap:6px;min-width:0;flex-wrap:nowrap"><button class="check ${t.doneAt?'on':''}" data-check="${t.id}" aria-label="${t.doneAt?'Wieder öffnen':'Erledigt'}">${CHECK}</button>${t.questId?pill(t.questId):''}</span><span class="meta" ${run?`data-live-task="${t.id}" style="color:var(--accent)"`:''}>${sec>=30||run?fmtH(sec):''}</span></span>
+    ${sec>=30||run?`<span class="meta" ${run?`data-live-task="${t.id}" style="color:var(--accent)"`:''}>${fmtH(sec)}</span>`:''}
   </div>`;
 }
 // ----- Plan: Ansichten Tag / Woche / 2 Wochen / Monat; öffnet immer mit der aktuellen Woche
@@ -831,12 +857,12 @@ function vPlan(){
   const k=today();if(!planAnchor)planAnchor=k;const m=planMode();const days=planDays();const hide=ui.planHideOthers;
   const month=keyToDate(planAnchor).getMonth();
   const col=d=>{const ts=dayTasks(d).filter(t=>!hide||t.questId);const q=qsum(sessionsBetween(...dayRange(d)));
-    const outside=m==='monat'&&keyToDate(d).getMonth()!==month;const shown=m==='monat'?ts.slice(0,ts.length>3?2:3):ts;
+    const outside=m==='monat'&&keyToDate(d).getMonth()!==month;const shown=ts;
     const head=m==='monat'?String(keyToDate(d).getDate()):keyToDate(d).toLocaleDateString('de-DE',m==='tag'?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric'});
     return `<div class="col ${d===k?'today':''} ${d<k?'past':''} ${outside?'outside':''}" data-drop-day="${d}">
       <div class="coltop"><div class="col-head"><b>${m==='tag'?head:`<button class="pday" data-pday="${d}" title="Tag öffnen">${head}</button>`}</b><span class="meta">${q?fmtH(q):''}</span></div>
       ${d>=k&&m!=='monat'?`<div class="addwrap"><input data-addday="${d}" placeholder="+ Aufgabe" autocomplete="off" aria-label="Aufgabe für ${fmtDayLong(d)}">${posToggle()}</div>`:''}</div>
-      ${shown.map(planCard).join('')}${ts.length>shown.length?`<button class="more" data-pday="${d}">+ ${ts.length-shown.length} weitere</button>`:''}
+      ${m==='monat'?`<div class="mlist">${shown.map(planCard).join('')}</div>`:shown.map(planCard).join('')}
     </div>`};
   return `<div class="top"><div><div class="label">${planTitle(days)}</div><h1>Plan</h1></div>
     <div class="row">
@@ -1612,13 +1638,14 @@ function openPalette(items,ph,opt={}){
     {label:'Tastenkürzel',hint:'?',run:openKeys},
     {label:'Einstellungen',hint:'Strg ,',run:openSettings},
     {label:'Einführung noch einmal zeigen',run:()=>openTour(0)},
+    {label:'Papierkorb (gelöschte Aufgaben)',run:openTrash},
     ...queue().map(t=>({label:'Fokus: '+t.title,hint:qName(t.questId),run:()=>focusTask(t.id)}))
   ];
   const first=l=>Math.max(0,l.findIndex(it=>!it.cur));
   let filtered=items,sel=first(items);
   modal(`<div class="card cmd ${opt.noSearch?'nosearch':''}"><input id="cmdI" placeholder="${esc(ph||'Befehl oder Aufgabe suchen …')}" autocomplete="off" aria-label="Suchen"><div class="cmd-list" id="cmdL"></div></div>`);
   const draw=()=>{const L=$('#cmdL');
-    L.innerHTML=filtered.map((it,i)=>`<div class="cmd-item ${it.color?'qbar':''} ${i===sel?'sel':''} ${it.cur?'cur':''} ${i&&it.group&&it.group!==filtered[i-1]?.group?'gs':''}" data-i="${i}" ${it.color?`style="--qc:${it.color}"`:''} ${it.group?`title="${esc(it.group)}"`:''}><span><span class="cmd-l">${esc(it.label)}</span></span><span class="meta">${esc(it.cur?'gerade im Fokus':it.hint||'')}</span></div>`).join('')||'<div class="muted" style="padding:8px 10px">Nichts gefunden.</div>';
+    L.innerHTML=filtered.map((it,i)=>`<div class="cmd-item ${it.color?'qbar':''} ${it.color&&it.color!=='transparent'?'hasq':''} ${i===sel?'sel':''} ${it.cur?'cur':''} ${i&&it.group&&it.group!==filtered[i-1]?.group?'gs':''}" data-i="${i}" ${it.color?`style="--qc:${it.color}"`:''} ${it.group?`title="${esc(it.group)}"`:''}><span><span class="cmd-l">${esc(it.label)}</span></span><span class="meta">${esc(it.cur?'gerade im Fokus':it.hint||'')}</span></div>`).join('')||'<div class="muted" style="padding:8px 10px">Nichts gefunden.</div>';
     document.querySelectorAll('.cmd-item').forEach(el=>el.onclick=()=>{const it=filtered[+el.dataset.i];closeModal();it.run()});
     document.querySelector('.cmd-item.sel')?.scrollIntoView({block:'nearest'})};
   draw();
@@ -1664,6 +1691,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='f'){e.preventDefault();closeSheet();go('fokus')}
   else if(k==='v'&&(view==='heute'||view==='plan')){e.preventDefault();toggleOthers()}
   else if(e.code==='Space'&&view==='fokus'){e.preventDefault();toggleTimer()}
+  else if((e.key==='Delete'||e.key==='Backspace')&&hoverId&&!sheetOpen()){e.preventDefault();delTask(hoverId)}
   else if(e.code==='Space'&&(hoverId||sheetId)){e.preventDefault();const id=hoverId||sheetId;const t=task(id);if(!t||t.doneAt)return;
     if(!(S.running&&S.running.taskId===id))startTimer(id);save();closeSheet();hoverId=null;focusTask(id)}
   else if(sheetOpen())return;

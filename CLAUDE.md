@@ -36,6 +36,18 @@ quests (id, title, desc, target, color, icon, notes, tracking, archived), tasks 
 - Layout: Die Seite scrollt am PC nie als Ganzes, nur einzelne Bereiche (`.vbody`, `.vsplit`, `.plansplit`). Am Handy (≤ 860 px) scrollt die ganze Seite, außer im Wochenkalender. Plan am Handy startet mit „3 Tage“ ab heute.
 - Fortschritt-Tracking erscheint nur bei Quests mit `tracking: true`; Schalter „Fortschritt tracken“ im Dialog „Quest bearbeiten“. Im Fokus kann man Tracker klein hinzufügen und entfernen.
 - Fokus-Musik (YouTube-Player) wurde ausprobiert und auf Wunsch wieder entfernt.
+- Aufgaben-Karten (Plan, Backlog): zweizeilig mit Farbbalken links, Titel, darunter Haken, Quest-Name und ▶ (startet Timer + Fokus). Nur im Monat kompakte, farbig gefüllte Kästchen (wie Kalender-Blöcke), pro Tag mit Mausrad scrollbar. Einzeilige gefüllte Boxen überall wurden ausprobiert und verworfen.
+- Quest-Zuordnung beim Anlegen: keine Punkte/Chips mehr; Titel tippen, Enter → Menü mit Quests und „Keine Quest“ (Pfeiltasten/Enter/Klick, Esc). Ausklappende Namen und festes Namensfeld neben Punkten wurden ausprobiert und verworfen (verrutscht).
+- „Andere“ heißt überall „Keine Quest“.
+- Plan-Woche: heute an 3. Stelle (2 davor, 4 danach), 14 Tage Puffer links/rechts; Mausrad außerhalb der Aufgaben blättert waagrecht, über Aufgaben senkrecht. Ganze Woche scrollt gemeinsam, Tagesköpfe bleiben stehen. Backlog unten: links Eingabe, rechts Karten waagrecht (Mausrad waagrecht).
+- Scrollleisten überall schmal und blass.
+- Fokus „Andere Aufgabe wählen“: ohne Suchfeld, nach Quest sortiert, Karten mit Rahmen und Farbbalken.
+- Löschen: Entf/Rücktaste über einer Aufgabe; Zeit (Sessions) der Aufgabe wird mitgelöscht. Papierkorb 7 Tage (Einstellungen unten oder Strg K), leerbar. Regel einer wiederkehrenden Aufgabe löschen lässt alte Aufgaben samt Zeit stehen.
+- Timer-Start holt eine Backlog-Aufgabe auf heute.
+- Kein Wochenziel mehr (Nutzer will keine Stundenziele). Review zeigt „Wochenverlauf“ (aufaddierte Quest-Stunden), keine Soll/Ist-Texte. Offen: Stunden-Ziel pro Quest (Dialog „Quest bearbeiten“) evtl. auch entfernen.
+- Am Handy: im Aufgaben-Panel oben Knopf „▶ Fokus“.
+- Der Nutzer schickt manchmal Screenshots einer anderen App als Stilvorlage (dunkel, Karten mit Farbbalken, „Sonstiges“ eingeklappt).
+- Vor dem Veröffentlichen JavaScript mit `node --check` prüfen (Skript aus index.html herauslösen).
 - UI-Wünsche: keine unnötigen Eingaben (keine Namen, wo nicht nötig), keine grauen Beispiel-Platzhalter, Dinge nach dem Eintragen zuklappen, nichts darf beim Klicken nach oben springen, Timer nur im Fokus und groß, alles drumherum klein.
 
 ## Offene Ideen (noch nicht entschieden)

@@ -40,6 +40,8 @@
 [hidden]{display:none!important}
 html,body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5}
 button,input,select,textarea{font:inherit;color:inherit}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 35%,transparent) transparent}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 35%,transparent);border-radius:6px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .num,.meta,.clock,kbd{font-variant-numeric:tabular-nums}
 
@@ -299,6 +301,9 @@ main.fit>.wrap>.wk{flex:1}
 .overlay .card{width:100%;max-width:500px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .cmd input{border:0;background:none;font-size:16px;width:100%;padding:4px 2px 12px;border-bottom:1px solid var(--line);outline:none}
 .cmd-list{max-height:50vh;overflow:auto;margin-top:8px}
+.qdrop{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line-2);border-radius:10px;padding:4px;box-shadow:0 12px 30px rgba(0,0,0,.25);max-height:50vh;overflow:auto}
+.qd-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:13.5px;color:var(--muted)}
+.qd-item.sel{background:var(--raised);color:var(--fg)}
 .cmd-item{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
 .cmd-item:hover{border-color:var(--line-2)}
 .cmd-item.sel{background:var(--raised)}
@@ -520,7 +525,7 @@ const LS='quest-app-v1', UIKEY='quest-ui-v1';
 const VIEWS={heute:'Heute',plan:'Plan',kalender:'Kalender',fokus:'Fokus',quests:'Quests',review:'Review'};
 const VKEYS={heute:'1',plan:'2',kalender:'3',fokus:'F',quests:'4',review:'5'};
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
-const APP_VERSION='1.15';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
+const APP_VERSION='1.16';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const blankSettings=()=>({theme:'auto',weeklyTarget:20,vision:''});
 const blank=()=>({v:2,quests:[],tasks:[],milestones:[],sessions:[],recurring:[],logs:[],running:null,reviews:{},settings:blankSettings(),updatedAt:0});
@@ -588,7 +593,7 @@ const fmtDM=k=>keyToDate(k).toLocaleDateString('de-DE',{day:'numeric',month:'sho
 const quest=id=>S.quests.find(q=>q.id===id);
 const task=id=>S.tasks.find(t=>t.id===id);
 const qColor=id=>id?(quest(id)?.color||'#a8a29e'):'var(--other)';
-const qName=id=>id?(quest(id)?.title||'Gelöschte Quest'):'Andere';
+const qName=id=>id?(quest(id)?.title||'Gelöschte Quest'):'Keine Quest';
 const activeQuests=()=>S.quests.filter(q=>!q.archived);
 const pill=id=>`<span class="pill" style="--qc:${qColor(id)}" title="${esc(qName(id))}"><span class="pn">${esc(qName(id))}</span></span>`;
 const CHECK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
@@ -714,7 +719,7 @@ function render(){
   renderSide();
   $('#mnav').innerHTML=Object.entries(VIEWS).map(([k,l])=>`<button data-go="${k}" class="${k===view?'on':''}">${l}</button>`).join('');
   $('#app').classList.toggle('fit',view==='kalender'&&ui.calMode!=='tag');
-  skSave();
+  skSave();qdClose();
   $('#app').innerHTML=`<div class="wrap">${({heute:vHeute,plan:vPlan,kalender:vKalender,fokus:vFokus,quests:vQuests,review:vReview})[view]()}</div>`;
   layoutView();
   bind();
@@ -722,6 +727,13 @@ function render(){
   skRestore();
   if(view==='plan'&&planMode()==='woche')weekScrollInit();
 }
+// Wochenansicht: Mausrad außerhalb der Aufgaben (Kopf, Tagesköpfe, Lücken) blättert waagrecht durch die Tage
+document.addEventListener('wheel',e=>{
+  if(view!=='plan'||planMode()!=='woche'||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+  const w=$('.week.mode-woche'),t=e.target;if(!w||!t.closest||!t.closest('#app')||t.closest('.backlog'))return;
+  if(t.closest('.col')&&!t.closest('.coltop'))return;
+  w.scrollLeft+=e.deltaY;e.preventDefault();
+},{passive:false});
 // Wochenansicht: beim ersten Anzeigen steht heute (bzw. der gewählte Tag) an 3. Stelle
 function weekScrollInit(){
   const w=$('.week.mode-woche');if(!w)return;
@@ -729,7 +741,6 @@ function weekScrollInit(){
   if(!skMap[w.dataset.sk]){const c=w.querySelector(`:scope>.col[data-drop-day="${addDays(planAnchor||today(),-2)}"]`);if(c)w.scrollLeft+=c.getBoundingClientRect().left-w.getBoundingClientRect().left}
   const lab=$('.top .label');const upd=()=>{const c=first();if(c&&lab){const d=c.dataset.dropDay;lab.textContent=`${fmtDM(d)} – ${keyToDate(addDays(d,6)).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})}`}};
   // Mausrad über den Tagesköpfen blättert waagrecht durch die Tage
-  w.addEventListener('wheel',e=>{if(!e.target.closest('.coltop'))return;if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){w.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
   w.addEventListener('scroll',upd,{passive:true});upd();
 }
 // Kopf der Ansicht bleibt stehen, alles andere kommt in einen eigenen Scrollbereich (.vbody).
@@ -749,7 +760,7 @@ function layoutView(){
     const st=body.querySelector('.bl-strip');if(st)st.dataset.sk='plan:backlog'}
 }
 // Quest-Auswahl als farbige Chips; Wert lesen mit qpVal('#id')
-const questPicker=(id,sel)=>`<div class="qpick" id="${id}" role="radiogroup" aria-label="Quest">${[{id:'',title:'Andere',color:'var(--other)'},...activeQuests()].map(q=>`<button type="button" role="radio" aria-checked="${(sel||'')===q.id}" class="qp ${(sel||'')===q.id?'on':''}" data-qp="${q.id}" style="--qc:${q.color}" aria-label="${esc(q.title)}" data-tip="${esc(q.title)}"><span class="dot"></span></button>`).join('')}</div>`;
+const questPicker=(id,sel)=>`<div class="qpick" id="${id}" role="radiogroup" aria-label="Quest">${[{id:'',title:'Keine Quest',color:'var(--other)'},...activeQuests()].map(q=>`<button type="button" role="radio" aria-checked="${(sel||'')===q.id}" class="qp ${(sel||'')===q.id?'on':''}" data-qp="${q.id}" style="--qc:${q.color}" aria-label="${esc(q.title)}" data-tip="${esc(q.title)}"><span class="dot"></span></button>`).join('')}</div>`;
 const qpVal=sel=>document.querySelector(sel+' .qp.on')?.dataset.qp||'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qp]');if(!b)return;b.parentElement.querySelectorAll('.qp').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))})});
 // Schalter, ob neue Aufgaben oben oder unten eingefügt werden (gilt überall)
@@ -825,7 +836,7 @@ function vHeute(){
         <div class="tlist" data-drop-day="${k}">
           ${qOpen.length?qOpen.map((t,i)=>taskRow(t,{first:i===0&&!ui.questFilter&&!od.some(x=>x.questId),today:true})).join(''):`<div class="empty">${ui.questFilter?'Für diese Quest ist heute nichts geplant.':'Leg die Aufgabe, die eine Quest am weitesten bringt, ganz nach oben.'}</div>`}
         </div>
-        <form class="addline" id="addToday"><input class="field" id="addTitle" placeholder="Aufgabe für heute …" autocomplete="off">${questPicker('addQuest',ui.questFilter||lastQuest)}${posToggle()}<button class="btn accent" aria-label="Hinzufügen">+</button></form>
+        <form class="addline" id="addToday"><input class="field" id="addTitle" placeholder="Aufgabe für heute …" autocomplete="off">${posToggle()}<button class="btn accent" aria-label="Hinzufügen">+</button></form>
         <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:8px">
           <button class="fold ${ui.othersOpen?'open':''}" id="foldOthers">${CHEV}<span class="label">Andere Aufgaben · ${oOpen.length}</span><span class="meta" style="margin-left:6px">ein- und ausblenden mit V</span></button>
           ${ui.othersOpen?`<div class="tlist" data-drop-day="${k}" style="margin-top:6px">${oOpen.map(t=>taskRow(t,{today:true,pill:false})).join('')||'<div class="empty">Keine.</div>'}</div>`:''}
@@ -896,7 +907,7 @@ function vPlan(){
   <div class="card backlog" data-drop-day="">
     <form class="bl-add" id="addBacklog"><span class="label" title="Aufgaben ohne Tag; auf einen Tag ziehen, um sie einzuplanen">Backlog · ${backlog().length}</span>
       <div class="bl-in"><input class="field" id="addBacklogIn" placeholder="Aufgabe ins Backlog …" autocomplete="off"><button class="btn" aria-label="Hinzufügen">+</button></div>
-      ${questPicker('addBacklogQ','')}</form>
+</form>
     <div class="bl-strip">${backlog().map(t=>planCard(t)).join('')||'<div class="empty">Leer.</div>'}</div>
   </div>`;
 }
@@ -1283,10 +1294,12 @@ function bind(){
   on('[data-ibdrop]','click',e=>inboxDone([+e.currentTarget.dataset.ibdrop],false));
   one('#rollAll',el=>el.onclick=()=>{const k=today();let o=nextOrder(k);overdue().forEach(t=>{t.day=k;t.order=o++});commit()});
   one('#foldOthers',el=>el.onclick=()=>{ui.othersOpen=!ui.othersOpen;saveUi();render()});
-  one('#addToday',el=>el.onsubmit=e=>{e.preventDefault();lastQuest=qpVal('#addQuest');addTask($('#addTitle').value,lastQuest,today());setTimeout(()=>$('#addTitle')?.focus(),0)});
+  one('#addToday',el=>{const inp=$('#addTitle');const done=qid=>{addTask(inp.value,qid,today());setTimeout(()=>$('#addTitle')?.focus(),0)};
+    inp.addEventListener('keydown',e=>qdKey(e,inp,done));el.onsubmit=e=>{e.preventDefault();if(inp.value.trim())qdOpen(inp,done)}});
   one('#newQuest',el=>el.onsubmit=e=>{e.preventDefault();newQuest($('#newQuestIn').value);setTimeout(()=>$('#newQuestIn')?.focus(),0)});
-  on('[data-addday]','keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const d=e.currentTarget.dataset.addday;planHold=true;addTask(e.currentTarget.value,null,d);setTimeout(()=>document.querySelector(`[data-addday="${d}"]`)?.focus({preventScroll:true}),0)});
-  one('#addBacklog',el=>el.onsubmit=e=>{e.preventDefault();addTask($('#addBacklogIn').value,qpVal('#addBacklogQ'),null);setTimeout(()=>$('#addBacklogIn')?.focus(),0)});
+  on('[data-addday]','keydown',e=>{const inp=e.currentTarget,d=inp.dataset.addday;qdKey(e,inp,qid=>{planHold=true;addTask(inp.value,qid,d);setTimeout(()=>document.querySelector(`[data-addday="${d}"]`)?.focus({preventScroll:true}),0)})});
+  one('#addBacklog',el=>{const inp=$('#addBacklogIn');const done=qid=>{addTask(inp.value,qid,null);setTimeout(()=>$('#addBacklogIn')?.focus(),0)};
+    inp.addEventListener('keydown',e=>qdKey(e,inp,done));el.onsubmit=e=>{e.preventDefault();if(inp.value.trim())qdOpen(inp,done)}});
   one('#recurBtn',el=>el.onclick=openRecurring);
   on('[data-pnav]','click',e=>planShift(+e.currentTarget.dataset.pnav));
   on('[data-pmode]','click',e=>{ui.planMode=e.currentTarget.dataset.pmode;saveUi();render()});
@@ -1362,15 +1375,42 @@ function dayOptions(sel){
   if(sel&&!opts.some(o=>o[0]===sel))opts.push([sel,fmtDayLong(sel)]);
   return opts.map(([v,l])=>`<option value="${v}" ${v===(sel||'')?'selected':''}>${l}</option>`).join('');
 }
+// Quest-Zuordnung: Aufgabe eintippen, Enter → Menü mit Quests unter dem Feld (Pfeiltasten + Enter oder Klick, Esc bricht ab)
+let qdEl=null;
+function qdClose(){if(qdEl){qdEl.remove();qdEl=null}}
+function qdOpen(inp,done){
+  qdClose();const list=[...activeQuests(),{id:'',title:'Keine Quest',color:'var(--other)'}];
+  const pre=ui.questFilter&&view==='heute'&&inp.id==='addTitle'?ui.questFilter:lastQuest;
+  let sel=Math.max(0,list.findIndex(q=>q.id===(pre||'')));
+  const el=document.createElement('div');el.className='qdrop';el.setAttribute('role','listbox');qdEl=el;document.body.appendChild(el);
+  el.innerHTML=list.map((q,i)=>`<div class="qd-item" role="option" data-i="${i}"><span class="dot" style="--qc:${q.color}"></span>${esc(q.title)}</div>`).join('');
+  const items=[...el.children];const mark=()=>items.forEach((x,i)=>x.classList.toggle('sel',i===sel));
+  const r=inp.getBoundingClientRect();el.style.left=r.left+'px';el.style.width=Math.max(240,r.width)+'px';
+  const below=innerHeight-r.bottom>el.offsetHeight+10;el.style.top=(below?r.bottom+4:r.top-el.offsetHeight-4)+'px';
+  const pick=i=>{const q=list[i];qdClose();inp._qd=null;lastQuest=q.id;done(q.id)};
+  items.forEach((x,i)=>{x.onmousedown=e=>{e.preventDefault();pick(i)};x.onmouseenter=()=>{sel=i;mark()}});
+  inp._qd={move:d=>{sel=(sel+d+list.length)%list.length;mark()},enter:()=>pick(sel)};mark();
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(inp._qd){qdClose();inp._qd=null}},150),{once:true});
+}
+function qdKey(e,inp,done){
+  if(qdEl&&inp._qd){
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();inp._qd.move(e.key==='ArrowDown'?1:-1);return true}
+    if(e.key==='Enter'){e.preventDefault();inp._qd.enter();return true}
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();qdClose();inp._qd=null;return true}
+    qdClose();inp._qd=null;return false}
+  if(e.key==='Enter'&&inp.value.trim()){e.preventDefault();qdOpen(inp,done);return true}
+  return false;
+}
 function quickAdd(){
   modal(`<form class="card form" id="qa"><div class="label">Neue Aufgabe</div>
     <input class="field" id="qaT" placeholder="Was ist zu tun?" autocomplete="off" style="font-size:16px">
-    <div class="sec"><span class="label">Quest</span>${questPicker('qaQ',lastQuest)}</div>
     <label>Tag<select class="field" id="qaD">${dayOptions(today())}</select></label>
     <label class="row" style="color:var(--fg);font-size:13px;display:flex"><input type="checkbox" id="qaF"> Ganz nach oben setzen</label>
     <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="qaC">Abbrechen</button><button class="btn accent">Anlegen</button></div></form>`);
   $('#qaC').onclick=closeModal;
-  $('#qa').onsubmit=e=>{e.preventDefault();lastQuest=qpVal('#qaQ');const d=$('#qaD').value||null;const f=$('#qaF').checked;const t=$('#qaT').value;closeModal();if(addTask(t,lastQuest,d,f))toast('Aufgabe angelegt')};
+  const qaDone=qid=>{const d=$('#qaD').value||null;const f=$('#qaF').checked;const t=$('#qaT').value;closeModal();if(addTask(t,qid,d,f))toast('Aufgabe angelegt')};
+  $('#qaT').addEventListener('keydown',e=>qdKey(e,$('#qaT'),qaDone));
+  $('#qa').onsubmit=e=>{e.preventDefault();const i=$('#qaT');if(i.value.trim())qdOpen(i,qaDone);else i.focus()};
   setTimeout(()=>$('#qaT').focus(),0);
 }
 // ================= Aufgaben-Panel (speichert automatisch) =================

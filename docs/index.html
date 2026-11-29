@@ -96,9 +96,6 @@ textarea.field{resize:vertical;line-height:1.5}
 .tlist{display:grid;gap:4px}
 .task{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:var(--raised);border:1px solid transparent;cursor:grab;min-width:0}
 .task:hover{border-color:var(--line-2)}
-.task.hasq:not(.done):not(.first){background:color-mix(in srgb,var(--qc) 22%,var(--panel));border:0;border-left:3px solid var(--qc);padding-left:9px}
-.task.hasq:not(.done):not(.first):hover{background:color-mix(in srgb,var(--qc) 34%,var(--panel))}
-.task.first.hasq{border-left:3px solid var(--qc)}
 .task.drag-over{border-color:var(--accent);border-style:dashed}
 .task.dragging{opacity:.4}
 .task .body{flex:1;min-width:0;cursor:pointer;display:grid;gap:2px}
@@ -139,18 +136,25 @@ textarea.field{resize:vertical;line-height:1.5}
 .col.today .col-head{border-bottom-color:var(--accent)}
 .col-head b{font-weight:600;font-size:13px}
 .col input{font-size:12.5px;padding:6px 8px;border:1px solid var(--line);background:var(--panel);border-radius:7px;width:100%}
-.pcard{background:var(--raised);border:0;border-left:3px solid var(--line-2);border-radius:6px;padding:6px 8px;display:flex;align-items:center;min-width:0;gap:7px;cursor:grab;font-size:12.5px;position:relative}
-.pcard.hasq{background:color-mix(in srgb,var(--qc) 22%,var(--panel));border-left-color:var(--qc)}
-.pcard:hover{background:color-mix(in srgb,var(--line-2) 70%,var(--panel))}
-.pcard.hasq:hover{background:color-mix(in srgb,var(--qc) 34%,var(--panel))}
-.pcard>.meta{flex:0 0 auto;font-size:10.5px}
-.pcard .t{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto;cursor:pointer;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 9px 8px 12px;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:6px;cursor:grab;font-size:12.5px;position:relative;overflow:hidden}
+.pcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--qc,transparent)}
+.pcard:hover{border-color:var(--line-2)}
+.pcard .t{overflow-wrap:break-word;hyphens:auto;cursor:pointer;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.play{border:0;background:none;color:var(--muted);cursor:pointer;font-size:10px;padding:2px 4px;line-height:1;border-radius:4px}
+.play:hover{color:var(--accent);background:var(--raised)}
+/* Monat: kompakte, farbig gefüllte Kästchen wie im Kalender */
+.pcard.mini{display:flex;align-items:center;border:0;border-left:3px solid var(--line-2);border-radius:5px;padding:3px 6px;font-size:11.5px;background:var(--raised)}
+.pcard.mini::before{display:none}
+.pcard.mini.hasq{background:color-mix(in srgb,var(--qc) 22%,var(--panel));border-left-color:var(--qc)}
+.pcard.mini:hover{background:color-mix(in srgb,var(--line-2) 70%,var(--panel))}
+.pcard.mini.hasq:hover{background:color-mix(in srgb,var(--qc) 34%,var(--panel))}
+.pcard.mini .t{flex:1;min-width:0;-webkit-line-clamp:1}
 .pcard .foot>.row{flex:1;min-width:0}
 .pcard .pill{min-width:0;flex:0 1 auto}
 .pcard .foot{display:flex;align-items:center;gap:6px;justify-content:space-between}
 .pcard.done{opacity:.45;cursor:default}
 .pcard.done .t{text-decoration:line-through}
-.pcard.drag-over{outline:1px dashed var(--accent)}
+.pcard.drag-over{border-color:var(--accent);border-style:dashed}
 .pcard .check{width:15px;height:15px}
 .pcard .check svg{width:9px;height:9px}
 .backlog{display:flex;gap:16px;align-items:flex-start}
@@ -282,6 +286,10 @@ main.fit>.wrap>.wk{flex:1}
 .split{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--raised);margin-top:10px}
 .split i{display:block;height:100%}
 .chart{width:100%;height:auto;display:block}
+.pace{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.pace-c{flex:1 1 420px;max-width:720px;min-width:0}
+.pace-t{flex:1 1 220px;display:grid;gap:6px}
+.pace-t b{font-size:17px;font-weight:600}
 .chart text{fill:var(--muted);font-family:var(--mono);font-size:11px}
 .chart .grid{stroke:var(--line);stroke-width:1}
 .prompts{margin:0;padding-left:18px;color:var(--muted);font-size:13px;display:grid;gap:2px}
@@ -294,10 +302,9 @@ main.fit>.wrap>.wk{flex:1}
 .cmd-item{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
 .cmd-item:hover{border-color:var(--line-2)}
 .cmd-item.sel{background:var(--raised)}
-.cmd-item.qbar{border:0;border-left:3px solid var(--line-2);border-radius:6px;margin:4px 0;background:var(--raised)}
-.cmd-item.qbar.hasq{border-left-color:var(--qc);background:color-mix(in srgb,var(--qc) 22%,var(--panel))}
-.cmd-item.qbar:hover,.cmd-item.qbar.sel{background:color-mix(in srgb,var(--line-2) 70%,var(--panel))}
-.cmd-item.qbar.hasq:hover,.cmd-item.qbar.hasq.sel{background:color-mix(in srgb,var(--qc) 36%,var(--panel))}
+.cmd-item.qbar{position:relative;overflow:hidden;border-color:var(--line);margin:4px 0;padding-left:13px}
+.cmd-item.qbar:hover,.cmd-item.qbar.sel{border-color:var(--line-2)}
+.cmd-item.qbar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--qc)}
 .cmd-item>span:first-child{display:flex;align-items:center;gap:8px;min-width:0}
 .cmd-item.cur .cmd-l,.cmd-item.cur .meta{opacity:.55}
 .cmd.nosearch #cmdI{position:absolute;opacity:0;height:0;width:0;padding:0;border:0;pointer-events:none}
@@ -437,9 +444,6 @@ main.fit>.wrap>.wk{flex:1}
 .week.mode-monat .col.today{border-color:var(--accent)}
 .week.mode-monat .col.outside{opacity:.4}
 .week.mode-monat .col-head{border-bottom:0;padding:0 2px 2px;margin:0}
-.week.mode-monat .pcard{padding:3px 6px;font-size:11.5px;gap:5px}
-.week.mode-monat .pcard .check{display:none}
-.week.mode-monat .pcard .t{-webkit-line-clamp:1}
 .wdhead{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:0 4px}
 .pday{border:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:0}
 .pday:hover{color:var(--accent)}
@@ -515,7 +519,7 @@ const LS='quest-app-v1', UIKEY='quest-ui-v1';
 const VIEWS={heute:'Heute',plan:'Plan',kalender:'Kalender',fokus:'Fokus',quests:'Quests',review:'Review'};
 const VKEYS={heute:'1',plan:'2',kalender:'3',fokus:'F',quests:'4',review:'5'};
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
-const APP_VERSION='1.10';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
+const APP_VERSION='1.11';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const blankSettings=()=>({theme:'auto',weeklyTarget:20,vision:''});
 const blank=()=>({v:2,quests:[],tasks:[],milestones:[],sessions:[],recurring:[],logs:[],running:null,reviews:{},settings:blankSettings(),updatedAt:0});
@@ -755,9 +759,9 @@ function renderSide(){
 
 function taskRow(t,opts={}){
   const run=S.running&&S.running.taskId===t.id;const sec=taskSec(t);
-  return `<div class="task ${t.questId?'hasq':''} ${t.doneAt?'done':''} ${opts.first?'first':''}" style="--qc:${qColor(t.questId)}" title="${esc(qName(t.questId))}" draggable="${t.doneAt?'false':'true'}" data-id="${t.id}" data-day="${t.day||''}">
+  return `<div class="task ${t.doneAt?'done':''} ${opts.first?'first':''}" draggable="${t.doneAt?'false':'true'}" data-id="${t.id}" data-day="${t.day||''}">
     <button class="check ${t.doneAt?'on':''}" data-check="${t.id}" aria-label="${t.doneAt?'Wieder öffnen':'Als erledigt markieren'}">${CHECK}</button>
-    <span class="body" data-edit="${t.id}">${opts.first?'<span class="label" style="color:var(--accent)">Jetzt dran</span>':''}<span class="t">${esc(t.title)}</span></span>
+    <span class="body" data-edit="${t.id}">${opts.first?'<span class="label" style="color:var(--accent)">Jetzt dran</span>':''}<span class="t">${esc(t.title)}</span>${opts.pill!==false?`<span>${pill(t.questId)}</span>`:''}</span>
     <span class="meta" ${run?`data-live-task="${t.id}" style="color:var(--accent)"`:''}>${sec>=30||run?fmtH(sec):''}</span>
     ${t.doneAt?'':`<span class="acts">${opts.today?'':`<button class="btn sm ghost" data-today="${t.id}">Heute</button>`}<button class="btn sm ghost" data-focus="${t.id}">Fokus</button></span>`}
   </div>`;
@@ -825,12 +829,14 @@ function vHeute(){
 let lastQuest='';
 function questOptions(sel){return `<option value="">Andere (ohne Quest)</option>`+activeQuests().map(q=>`<option value="${q.id}" ${q.id===sel?'selected':''}>${esc(q.title)}</option>`).join('')}
 
-function planCard(t){
+function planCard(t,mini){
   const run=S.running&&S.running.taskId===t.id;const sec=taskSec(t);
-  return `<div class="pcard ${t.questId?'hasq':''} ${t.doneAt?'done':''}" style="--qc:${qColor(t.questId)}" draggable="${t.doneAt?'false':'true'}" data-id="${t.id}" data-day="${t.day||''}" title="${esc(qName(t.questId))}">
-    <button class="check ${t.doneAt?'on':''}" data-check="${t.id}" aria-label="${t.doneAt?'Wieder öffnen':'Erledigt'}">${CHECK}</button>
+  const live=run?`data-live-task="${t.id}" style="color:var(--accent)"`:'';
+  if(mini)return `<div class="pcard mini ${t.questId?'hasq':''} ${t.doneAt?'done':''}" style="--qc:${qColor(t.questId)}" draggable="${t.doneAt?'false':'true'}" data-id="${t.id}" data-day="${t.day||''}" title="${esc(qName(t.questId))}">
+    <span class="t" data-edit="${t.id}">${esc(t.title)}</span></div>`;
+  return `<div class="pcard ${t.doneAt?'done':''}" style="--qc:${t.questId?qColor(t.questId):'transparent'}" draggable="${t.doneAt?'false':'true'}" data-id="${t.id}" data-day="${t.day||''}">
     <span class="t" data-edit="${t.id}">${esc(t.title)}</span>
-    ${sec>=30||run?`<span class="meta" ${run?`data-live-task="${t.id}" style="color:var(--accent)"`:''}>${fmtH(sec)}</span>`:''}
+    <span class="foot"><span class="row" style="gap:6px;min-width:0;flex-wrap:nowrap"><button class="check ${t.doneAt?'on':''}" data-check="${t.id}" aria-label="${t.doneAt?'Wieder öffnen':'Erledigt'}">${CHECK}</button>${t.questId?pill(t.questId):''}${t.doneAt?'':`<button class="play" data-play="${t.id}" aria-label="Fokus starten" title="Fokus starten">${run?'❚❚':'▶'}</button>`}</span><span class="meta" ${live}>${sec>=30||run?fmtH(sec):''}</span></span>
   </div>`;
 }
 // ----- Plan: Ansichten Tag / Woche / 2 Wochen / Monat; öffnet immer mit der aktuellen Woche
@@ -862,7 +868,7 @@ function vPlan(){
     return `<div class="col ${d===k?'today':''} ${d<k?'past':''} ${outside?'outside':''}" data-drop-day="${d}">
       <div class="coltop"><div class="col-head"><b>${m==='tag'?head:`<button class="pday" data-pday="${d}" title="Tag öffnen">${head}</button>`}</b><span class="meta">${q?fmtH(q):''}</span></div>
       ${d>=k&&m!=='monat'?`<div class="addwrap"><input data-addday="${d}" placeholder="+ Aufgabe" autocomplete="off" aria-label="Aufgabe für ${fmtDayLong(d)}">${posToggle()}</div>`:''}</div>
-      ${m==='monat'?`<div class="mlist">${shown.map(planCard).join('')}</div>`:shown.map(planCard).join('')}
+      ${m==='monat'?`<div class="mlist">${shown.map(t=>planCard(t,true)).join('')}</div>`:shown.map(t=>planCard(t)).join('')}
     </div>`};
   return `<div class="top"><div><div class="label">${planTitle(days)}</div><h1>Plan</h1></div>
     <div class="row">
@@ -874,7 +880,7 @@ function vPlan(){
     <form class="bl-add" id="addBacklog"><span class="label" title="Aufgaben ohne Tag; auf einen Tag ziehen, um sie einzuplanen">Backlog · ${backlog().length}</span>
       <div class="bl-in"><input class="field" id="addBacklogIn" placeholder="Aufgabe ins Backlog …" autocomplete="off"><button class="btn" aria-label="Hinzufügen">+</button></div>
       ${questPicker('addBacklogQ','')}</form>
-    <div class="bl-strip">${backlog().map(planCard).join('')||'<div class="empty">Leer.</div>'}</div>
+    <div class="bl-strip">${backlog().map(t=>planCard(t)).join('')||'<div class="empty">Leer.</div>'}</div>
   </div>`;
 }
 
@@ -1168,6 +1174,20 @@ function moveQuest(id,beforeId){
 }
 
 function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x||1)));const f=x/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+// Wochenverlauf: Quest-Stunden aufsummiert von Montag bis Sonntag, gestrichelt der Weg zum Wochenziel
+function paceChart(dayQ,tgSec,elapsed){
+  const W=640,H=210,L=34,R=12,T=14,B=26;const tg=tgSec/3600;
+  const cum=[0];dayQ.forEach((v,i)=>cum.push(cum[i]+v/3600));
+  const shown=cum.slice(0,elapsed+1);
+  const maxV=Math.max(1,tg,...shown)*1.1;const step=niceStep(maxV/4);const top=Math.ceil(maxV/step)*step;
+  const x=i=>L+(W-L-R)*i/7,y=v=>T+(H-T-B)*(1-v/top);
+  let g='';for(let v=0;v<=top+1e-9;v+=step)g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  const lab=WD.map((w,i)=>`<text x="${(x(i)+x(i+1))/2}" y="${H-8}" text-anchor="middle">${w}</text>`).join('');
+  const ideal=tg?`<line x1="${x(0)}" y1="${y(0)}" x2="${x(7)}" y2="${y(tg)}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="${x(7)-4}" y="${y(tg)-6}" text-anchor="end">Ziel ${fmtDec(tgSec)}h</text>`:'';
+  const pts=shown.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  const area=elapsed?`<polygon points="${x(0)},${y(0)} ${pts} ${x(elapsed)},${y(0)}" fill="var(--accent)" opacity=".14"/><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="${x(elapsed)}" cy="${y(shown[elapsed])}" r="3.5" fill="var(--accent)"/>`:'';
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Quest-Stunden dieser Woche, aufsummiert">${g}${lab}${ideal}${area}</svg>`;
+}
 function weeksChart(series,tgSec){
   const W=640,H=210,L=34,R=10,T=14,B=26;const vals=series.map(s=>s.sec/3600);
   const avg=vals.map((_,i)=>{const sl=vals.slice(Math.max(0,i-3),i+1);return sl.reduce((a,b)=>a+b,0)/sl.length});
@@ -1190,6 +1210,9 @@ function vReview(){
   const [a,b]=weekRange(ws);const doneN=S.tasks.filter(t=>t.doneAt>=a&&t.doneAt<b).length;
   const ms=S.milestones.filter(x=>{const d=keyToDate(x.date).getTime();return d>=a&&d<b});
   const d=q-qp;
+  const dayQ=days.map(dd=>qsum(sessionsBetween(...dayRange(dd))));
+  const soll=tg*elapsed/7,diff=q-soll;
+  const paceText=!tg||!elapsed?'':reviewOffset===0?(Math.abs(diff)<900?'genau im Plan':`${fmtH(Math.abs(diff))} ${diff>0?'vor':'hinter'} dem Plan`):(q>=tg?'Ziel erreicht':`${fmtH(tg-q)} unter dem Ziel`);
   return `<div class="top"><div><div class="label">Wochen-Review · ${fmtDM(ws)} – ${fmtDM(addDays(ws,6))}</div><h1>Wie viel hat die Woche deine Quests vorangebracht?</h1></div>
     <div class="row"><button class="btn sm ghost" data-rv="-1" aria-label="Vorige Woche">←</button><button class="btn sm" data-rv="0">Diese Woche</button><button class="btn sm ghost" data-rv="1" aria-label="Nächste Woche">→</button></div></div>
   <div class="kpis">
@@ -1210,7 +1233,11 @@ function vReview(){
       </div>
     </div>
   </div>
-  <div class="card"><div class="row between" style="margin-bottom:8px"><span class="label">Quest-Stunden · letzte 8 Wochen</span><span class="meta">Linie = Durchschnitt der letzten 4 Wochen</span></div>${weeksChart(weekSeries(8,reviewOffset),tg)}</div>
+  <div class="card"><div class="label" style="margin-bottom:8px">Wochenverlauf</div>
+    <div class="pace"><div class="pace-c">${paceChart(dayQ,tg,elapsed)}</div>
+      <div class="pace-t">${paceText?`<b>${paceText}</b>`:''}<span class="meta">Fläche: deine Quest-Stunden, Tag für Tag aufaddiert.</span><span class="meta">Gestrichelt: gleichmäßiger Weg zum Wochenziel${tg?`, also ${fmtDec(tg/7)}h pro Tag`:' (kein Ziel gesetzt)'}.</span><span class="meta">Jeden Montag beginnt es wieder bei 0.</span></div></div>
+    <button class="fold ${ui.rvWeeks?'open':''}" id="rvWeeks" style="margin-top:10px">${CHEV}<span class="label">Letzte 8 Wochen im Vergleich</span></button>
+    ${ui.rvWeeks?`<div class="meta" style="margin:4px 0 6px">Jeder Balken ist eine ganze Woche. Linie = Durchschnitt der letzten 4 Wochen.</div>${weeksChart(weekSeries(8,reviewOffset),tg)}`:''}</div>
   ${ms.length?`<div class="card"><div class="label" style="margin-bottom:6px">Erreichte Meilensteine</div>${ms.map(x=>`<div class="ms"><span class="t">${esc(x.title)}</span><span class="meta">${esc(qName(x.questId))}</span></div>`).join('')}</div>`:''}
   <div class="card" style="display:grid;gap:10px"><div class="label">Reflexion</div>
     <ul class="prompts"><li>Was ist gut gelaufen, was schlecht, und warum?</li><li>Passen meine Tage zu meinen Quests, oder muss ich Ziele oder Alltag ändern?</li><li>Was ändere ich nächste Woche konkret?</li></ul>
@@ -1230,6 +1257,8 @@ function bind(){
   on('[data-go]','click',e=>go(e.currentTarget.dataset.go));
   one('#settingsBtn',el=>el.onclick=openSettings);
   on('[data-check]','click',e=>{e.stopPropagation();const id=e.currentTarget.dataset.check;const t=task(id);if(t.doneAt)uncomplete(id);else completeTask(id,e.currentTarget.closest('.task,.pcard'))});
+  one('#rvWeeks',el=>el.onclick=()=>{ui.rvWeeks=!ui.rvWeeks;saveUi();render()});
+  on('[data-play]','click',e=>{e.stopPropagation();const id=e.currentTarget.dataset.play;if(!(S.running&&S.running.taskId===id))startTimer(id);save();hoverId=null;focusTask(id)});
   on('[data-focus]','click',e=>{e.stopPropagation();focusTask(e.currentTarget.dataset.focus)});
   on('[data-today]','click',e=>{e.stopPropagation();moveTask(e.currentTarget.dataset.today,today())});
   on('[data-edit]','click',e=>editTask(e.currentTarget.dataset.edit));
@@ -1479,8 +1508,8 @@ function openSettings(){
       <textarea class="field" id="stImp" rows="3" placeholder="Kopierte Daten hier einfügen, um sie zu übernehmen …" aria-label="Daten importieren"></textarea>
       <div class="row between"><span class="meta" id="stMsg"></span><button type="button" class="btn sm" id="stImpBtn">Importieren</button></div>
     </div>
-    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="stC">Abbrechen</button><button class="btn accent">Speichern</button></div></form>`);
-  $('#stC').onclick=closeModal;
+    <div class="row between"><button type="button" class="btn sm ghost" id="stTrash" style="color:var(--muted)">Papierkorb${(S.trash||[]).length?' · '+S.trash.length:''}</button><span class="row"><button type="button" class="btn ghost" id="stC">Abbrechen</button><button class="btn accent">Speichern</button></span></div></form>`);
+  $('#stC').onclick=closeModal;$('#stTrash').onclick=openTrash;
   $('#st').onsubmit=e=>{e.preventDefault();S.settings.weeklyTarget=Math.max(0,+$('#stTg').value||0);S.settings.theme=$('#stTh').value;closeModal();commit()};
   const out=$('#stOut');if(out)out.onclick=async()=>{await sb.auth.signOut();sbUser=null;setSync('Abgemeldet, nur lokal');closeModal();render()};
   const inn=$('#stIn');if(inn)inn.onclick=()=>showLogin();

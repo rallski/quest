@@ -136,7 +136,7 @@ textarea.field{resize:vertical;line-height:1.5}
 .col.today .col-head{border-bottom-color:var(--accent)}
 .col-head b{font-weight:600;font-size:13px}
 .col input{font-size:12.5px;padding:6px 8px;border:1px solid var(--line);background:var(--panel);border-radius:7px;width:100%}
-.pcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 9px 8px 12px;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:6px;cursor:grab;font-size:12.5px;position:relative;overflow:hidden}
+.pcard{flex-shrink:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 9px 8px 12px;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:6px;cursor:grab;font-size:12.5px;position:relative;overflow:hidden}
 .pcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--qc,transparent)}
 .pcard:hover{border-color:var(--line-2)}
 .pcard .t{overflow-wrap:break-word;hyphens:auto;cursor:pointer;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -387,9 +387,8 @@ main.fit>.wrap>.wk{flex:1}
 
 /* Quest-Auswahl als farbige Chips */
 .qpick{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.qp{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid transparent;background:none;border-radius:50%;padding:0;cursor:pointer}
-.qpname{width:150px;margin-left:4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
-.qpname.hov{color:var(--muted)}
+.qp{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid transparent;background:none;border-radius:50%;padding:0;cursor:pointer;position:relative}
+.qp[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--fg);color:var(--bg);font-size:11.5px;padding:3px 8px;border-radius:6px;pointer-events:none;z-index:30}
 .qp .dot{width:12px;height:12px}
 .qp:hover{background:var(--raised)}
 
@@ -437,7 +436,7 @@ main.fit>.wrap>.wk{flex:1}
 .exh{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;font-size:12.5px;align-items:baseline}
 
 /* Plan endlos */
-.week.mode-woche{grid-template-columns:repeat(7,minmax(130px,1fr))}
+.week.mode-woche{grid-template-columns:repeat(var(--n),max(130px,calc((100% - 48px)/7)))}
 .week.mode-3tage{grid-template-columns:repeat(3,minmax(0,1fr))}
 .week.mode-tag{grid-template-columns:minmax(0,560px)}
 .week.mode-monat{grid-template-columns:repeat(7,minmax(105px,1fr));gap:6px}
@@ -521,7 +520,7 @@ const LS='quest-app-v1', UIKEY='quest-ui-v1';
 const VIEWS={heute:'Heute',plan:'Plan',kalender:'Kalender',fokus:'Fokus',quests:'Quests',review:'Review'};
 const VKEYS={heute:'1',plan:'2',kalender:'3',fokus:'F',quests:'4',review:'5'};
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
-const APP_VERSION='1.14';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
+const APP_VERSION='1.15';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const blankSettings=()=>({theme:'auto',weeklyTarget:20,vision:''});
 const blank=()=>({v:2,quests:[],tasks:[],milestones:[],sessions:[],recurring:[],logs:[],running:null,reviews:{},settings:blankSettings(),updatedAt:0});
@@ -721,6 +720,17 @@ function render(){
   bind();
   calScrollRestore();
   skRestore();
+  if(view==='plan'&&planMode()==='woche')weekScrollInit();
+}
+// Wochenansicht: beim ersten Anzeigen steht heute (bzw. der gewählte Tag) an 3. Stelle
+function weekScrollInit(){
+  const w=$('.week.mode-woche');if(!w)return;
+  const first=()=>{const r=w.getBoundingClientRect();return [...w.querySelectorAll(':scope>.col')].find(c=>c.getBoundingClientRect().right>r.left+20)};
+  if(!skMap[w.dataset.sk]){const c=w.querySelector(`:scope>.col[data-drop-day="${addDays(planAnchor||today(),-2)}"]`);if(c)w.scrollLeft+=c.getBoundingClientRect().left-w.getBoundingClientRect().left}
+  const lab=$('.top .label');const upd=()=>{const c=first();if(c&&lab){const d=c.dataset.dropDay;lab.textContent=`${fmtDM(d)} – ${keyToDate(addDays(d,6)).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})}`}};
+  // Mausrad über den Tagesköpfen blättert waagrecht durch die Tage
+  w.addEventListener('wheel',e=>{if(!e.target.closest('.coltop'))return;if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){w.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+  w.addEventListener('scroll',upd,{passive:true});upd();
 }
 // Kopf der Ansicht bleibt stehen, alles andere kommt in einen eigenen Scrollbereich (.vbody).
 // Auf dem Desktop scrollen die Spalten von Heute/Tag einzeln, im Plan jeder Tag und das Backlog.
@@ -735,17 +745,13 @@ function layoutView(){
   const g=body.children.length===1&&body.firstElementChild.matches('.grid2')?body.firstElementChild:null;
   if(g){body.classList.add('vsplit');[...g.children].forEach((c,i)=>{c.dataset.sk=view+':col'+i})}
   if(view==='plan'){body.classList.add('plansplit');
-    const wk=body.querySelector('.week');if(wk)wk.dataset.sk='plan:week:'+planMode();
+    const wk=body.querySelector('.week');if(wk)wk.dataset.sk='plan:week:'+planMode()+(planMode()==='woche'?':'+planAnchor:'');
     const st=body.querySelector('.bl-strip');if(st)st.dataset.sk='plan:backlog'}
 }
 // Quest-Auswahl als farbige Chips; Wert lesen mit qpVal('#id')
-const questPicker=(id,sel)=>`<div class="qpick" id="${id}" role="radiogroup" aria-label="Quest">${[{id:'',title:'Andere',color:'var(--other)'},...activeQuests()].map(q=>`<button type="button" role="radio" aria-checked="${(sel||'')===q.id}" class="qp ${(sel||'')===q.id?'on':''}" data-qp="${q.id}" data-qn="${esc(q.title)}" style="--qc:${q.color}" aria-label="${esc(q.title)}"><span class="dot"></span></button>`).join('')}<span class="qpname">${esc(sel&&quest(sel)?quest(sel).title:'Andere')}</span></div>`;
+const questPicker=(id,sel)=>`<div class="qpick" id="${id}" role="radiogroup" aria-label="Quest">${[{id:'',title:'Andere',color:'var(--other)'},...activeQuests()].map(q=>`<button type="button" role="radio" aria-checked="${(sel||'')===q.id}" class="qp ${(sel||'')===q.id?'on':''}" data-qp="${q.id}" style="--qc:${q.color}" aria-label="${esc(q.title)}" data-tip="${esc(q.title)}"><span class="dot"></span></button>`).join('')}</div>`;
 const qpVal=sel=>document.querySelector(sel+' .qp.on')?.dataset.qp||'';
-document.addEventListener('click',e=>{const b=e.target.closest('[data-qp]');if(!b)return;b.parentElement.querySelectorAll('.qp').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))});qpName(b.parentElement)});
-// Name neben den Punkten: zeigt die Quest unter der Maus, sonst die gewählte
-const qpName=(pk,b)=>{const n=pk&&pk.querySelector('.qpname');if(!n)return;b=b||pk.querySelector('.qp.on');n.textContent=b?b.dataset.qn:'';n.classList.toggle('hov',!!b&&!b.classList.contains('on'))};
-document.addEventListener('mouseover',e=>{const b=e.target.closest('[data-qp]');if(b)qpName(b.parentElement,b)});
-document.addEventListener('mouseout',e=>{const b=e.target.closest('[data-qp]');if(b&&!b.contains(e.relatedTarget))qpName(b.parentElement)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qp]');if(!b)return;b.parentElement.querySelectorAll('.qp').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))})});
 // Schalter, ob neue Aufgaben oben oder unten eingefügt werden (gilt überall)
 const posToggle=()=>`<span class="pos" role="group" aria-label="Neue Aufgaben einfügen"><button type="button" data-pos="top" class="${ui.addPos==='top'?'on':''}" title="Oben einfügen" aria-label="Oben einfügen">⤒</button><button type="button" data-pos="bottom" class="${ui.addPos!=='top'?'on':''}" title="Unten einfügen" aria-label="Unten einfügen">⤓</button></span>`;
 
@@ -853,15 +859,17 @@ const PLAN_MODES={tag:'Tag','3tage':'3 Tage',woche:'Woche',monat:'Monat'};
 const isPhone=()=>matchMedia('(max-width:860px)').matches;
 let planAnchor=null;
 const planMode=()=>PLAN_MODES[ui.planMode]?ui.planMode:(isPhone()?'3tage':'woche');
+const WK_PAD=14; // Tage links und rechts außerhalb des Bildschirms in der Wochenansicht
 function planDays(){const a=planAnchor||today();const m=planMode();
   if(m==='tag')return [a];
-  if(m==='woche')return weekDays(weekStart(0,a));
+  if(m==='woche'){const out=[];for(let i=-2-WK_PAD;i<=4+WK_PAD;i++)out.push(addDays(a,i));return out}
   if(m==='3tage')return [a,addDays(a,1),addDays(a,2)];
   const d=keyToDate(a);const first=dayKey(new Date(d.getFullYear(),d.getMonth(),1));const last=dayKey(new Date(d.getFullYear(),d.getMonth()+1,0));
   const out=[];for(let x=weekStart(0,first);x<=addDays(weekStart(0,last),6);x=addDays(x,1))out.push(x);return out}
 function planTitle(days){const m=planMode();const a=planAnchor||today();
   if(m==='tag')return fmtDayLong(a);
   if(m==='monat')return keyToDate(a).toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+  if(m==='woche')days=[addDays(a,-2),addDays(a,4)];
   return `${fmtDM(days[0])} – ${keyToDate(days[days.length-1]).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})}`}
 function planShift(dir){const m=planMode();const a=planAnchor||today();
   if(!dir)planAnchor=today();
@@ -884,7 +892,7 @@ function vPlan(){
       <div class="seg" role="group" aria-label="Zeitraum">${Object.entries(PLAN_MODES).map(([key,l])=>`<button data-pmode="${key}" class="${m===key?'on':''}">${l}</button>`).join('')}</div>
       <button class="btn sm ghost" data-pnav="-1" aria-label="Zurück">←</button><button class="btn sm" data-pnav="0">Heute</button><button class="btn sm ghost" data-pnav="1" aria-label="Weiter">→</button>
       <button class="btn sm ghost" id="recurBtn">↻ Wiederkehrend</button><button class="btn sm ghost" id="hideOthers" title="Aufgaben ohne Quest ein-/ausblenden (V)">${hide?'Andere ausgeblendet':'Andere sichtbar'}</button></div></div>
-  <div class="week mode-${m}" style="--rows:${Math.ceil(days.length/7)}">${m==='monat'?WD.map(w=>`<div class="wdhead">${w}</div>`).join(''):''}${days.map(col).join('')}</div>
+  <div class="week mode-${m}" style="--rows:${Math.ceil(days.length/7)};--n:${days.length}">${m==='monat'?WD.map(w=>`<div class="wdhead">${w}</div>`).join(''):''}${days.map(col).join('')}</div>
   <div class="card backlog" data-drop-day="">
     <form class="bl-add" id="addBacklog"><span class="label" title="Aufgaben ohne Tag; auf einen Tag ziehen, um sie einzuplanen">Backlog · ${backlog().length}</span>
       <div class="bl-in"><input class="field" id="addBacklogIn" placeholder="Aufgabe ins Backlog …" autocomplete="off"><button class="btn" aria-label="Hinzufügen">+</button></div>

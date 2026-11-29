@@ -277,9 +277,14 @@ main.fit>.wrap>.wk{flex:1}
 .cmd-item.sel{background:var(--raised)}
 .cmd-item>span:first-child{display:flex;align-items:center;gap:8px;min-width:0}
 .cmd-item.cur{opacity:.55}
-.cmd-group{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--qc,var(--muted));padding:12px 10px 4px}
-.cmd-group .dot{width:7px;height:7px}
-.cmd-group:first-child{padding-top:4px}
+.cmd-item.gs{margin-top:10px}
+.cmd-styles{display:flex;gap:4px;justify-content:flex-end;margin-top:8px}
+.cmd-styles button{font:inherit;font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
+.cmd-styles button.on{color:inherit;border-color:var(--line-2);background:var(--raised)}
+.st-frame .cmd-item{border:1.5px solid var(--qc);margin:5px 0}
+.st-frame .cmd-item.gs{margin-top:12px}
+.st-frame .dot,.st-text .dot{display:none}
+.st-text .cmd-l{color:var(--qc);font-weight:600}
 .form{display:grid;gap:12px}
 .form label{font-size:12px;color:var(--muted);display:grid;gap:4px}
 .form .row label{flex:1;min-width:120px}
@@ -484,7 +489,7 @@ const LS='quest-app-v1', UIKEY='quest-ui-v1';
 const VIEWS={heute:'Heute',plan:'Plan',kalender:'Kalender',fokus:'Fokus',quests:'Quests',review:'Review'};
 const VKEYS={heute:'1',plan:'2',kalender:'3',fokus:'F',quests:'4',review:'5'};
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
-const APP_VERSION='1.05';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
+const APP_VERSION='1.06';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const blankSettings=()=>({theme:'auto',weeklyTarget:20,vision:''});
 const blank=()=>({v:2,quests:[],tasks:[],milestones:[],sessions:[],recurring:[],logs:[],running:null,reviews:{},settings:blankSettings(),updatedAt:0});
@@ -1567,11 +1572,16 @@ function openPalette(items,ph){
   ];
   const first=l=>Math.max(0,l.findIndex(it=>!it.cur));
   let filtered=items,sel=first(items);
-  modal(`<div class="card cmd"><input id="cmdI" placeholder="${esc(ph||'Befehl oder Aufgabe suchen …')}" autocomplete="off" aria-label="Suchen"><div class="cmd-list" id="cmdL"></div></div>`);
-  const draw=()=>{$('#cmdL').innerHTML=filtered.map((it,i)=>`${it.group&&it.group!==filtered[i-1]?.group?`<div class="cmd-group"><span class="dot" style="--qc:${it.color}"></span>${esc(it.group)}</div>`:''}<div class="cmd-item ${i===sel?'sel':''} ${it.cur?'cur':''}" data-i="${i}" ${it.color?`style="--qc:${it.color}"`:''}><span>${it.color?'<span class="dot"></span> ':''}${esc(it.label)}</span><span class="meta">${esc(it.cur?'gerade im Fokus':it.hint||'')}</span></div>`).join('')||'<div class="muted" style="padding:8px 10px">Nichts gefunden.</div>';
+  const styled=items.some(it=>it.color);
+  modal(`<div class="card cmd"><input id="cmdI" placeholder="${esc(ph||'Befehl oder Aufgabe suchen …')}" autocomplete="off" aria-label="Suchen">${styled?'<div class="cmd-styles" id="cmdS" role="radiogroup" aria-label="Darstellung"></div>':''}<div class="cmd-list" id="cmdL"></div></div>`);
+  const drawStyles=()=>{const el=$('#cmdS');if(!el)return;const cur=ui.pickStyle||'dot';
+    el.innerHTML=[['dot','Punkt'],['frame','Rahmen'],['text','Schrift']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${cur===k}" class="${cur===k?'on':''}" data-pst="${k}">${l}</button>`).join('');
+    el.querySelectorAll('[data-pst]').forEach(b=>b.onmousedown=e=>{e.preventDefault();ui.pickStyle=b.dataset.pst;saveUi();drawStyles();draw()})};
+  const draw=()=>{const L=$('#cmdL');L.className='cmd-list'+(styled?' st-'+(ui.pickStyle||'dot'):'');
+    L.innerHTML=filtered.map((it,i)=>`<div class="cmd-item ${i===sel?'sel':''} ${it.cur?'cur':''} ${i&&it.group&&it.group!==filtered[i-1]?.group?'gs':''}" data-i="${i}" ${it.color?`style="--qc:${it.color}"`:''} ${it.group?`title="${esc(it.group)}"`:''}><span>${it.color?'<span class="dot"></span>':''}<span class="cmd-l">${esc(it.label)}</span></span><span class="meta">${esc(it.cur?'gerade im Fokus':it.hint||'')}</span></div>`).join('')||'<div class="muted" style="padding:8px 10px">Nichts gefunden.</div>';
     document.querySelectorAll('.cmd-item').forEach(el=>el.onclick=()=>{const it=filtered[+el.dataset.i];closeModal();it.run()});
     document.querySelector('.cmd-item.sel')?.scrollIntoView({block:'nearest'})};
-  draw();
+  drawStyles();draw();
   const inp=$('#cmdI');
   inp.oninput=()=>{const q=inp.value.toLowerCase();filtered=items.filter(it=>(it.label+' '+(it.hint||'')).toLowerCase().includes(q));sel=first(filtered);draw()};
   inp.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,filtered.length-1);draw()}else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);draw()}else if(e.key==='Enter'){e.preventDefault();const it=filtered[sel];if(it){closeModal();it.run()}}};

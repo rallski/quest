@@ -278,6 +278,8 @@ main.fit>.wrap>.wk{flex:1}
 .cmd-item>span:first-child{display:flex;align-items:center;gap:8px;min-width:0}
 .cmd-item.cur{opacity:.55}
 .cmd-item.gs{margin-top:10px}
+.ibrow{display:flex;align-items:center;gap:8px;padding:5px 2px}
+.ibrow .ibt{flex:1;min-width:0;overflow-wrap:anywhere}
 .cmd-styles{display:flex;gap:4px;justify-content:flex-end;margin-top:8px}
 .cmd-styles button{font:inherit;font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
 .cmd-styles button.on{color:inherit;border-color:var(--line-2);background:var(--raised)}
@@ -489,7 +491,7 @@ const LS='quest-app-v1', UIKEY='quest-ui-v1';
 const VIEWS={heute:'Heute',plan:'Plan',kalender:'Kalender',fokus:'Fokus',quests:'Quests',review:'Review'};
 const VKEYS={heute:'1',plan:'2',kalender:'3',fokus:'F',quests:'4',review:'5'};
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
-const APP_VERSION='1.06';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
+const APP_VERSION='1.07';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const blankSettings=()=>({theme:'auto',weeklyTarget:20,vision:''});
 const blank=()=>({v:2,quests:[],tasks:[],milestones:[],sessions:[],recurring:[],logs:[],running:null,reviews:{},settings:blankSettings(),updatedAt:0});
@@ -723,6 +725,29 @@ function taskRow(t,opts={}){
   </div>`;
 }
 
+// Eingang: Aufgaben, die Claude in Supabase (quest_inbox) abgelegt hat
+let inbox=[];
+const inboxDay=r=>r.day==='backlog'?null:(!r.day||r.day<today())?today():r.day;
+function inboxCard(){
+  if(!inbox.length)return '';
+  return `<div class="card inbox"><div class="row between"><span class="label">Von Claude · ${inbox.length}</span><button class="btn sm" id="ibAll">Alle übernehmen</button></div>
+    <div class="tlist" style="margin-top:8px">${inbox.map(r=>{const d=inboxDay(r);return `<div class="ibrow" style="--qc:${qColor(quest(r.quest_id)?r.quest_id:null)}"><span class="dot"></span><span class="ibt">${esc(r.title)}</span><span class="meta">${d===null?'Backlog':d===today()?'heute':fmtDM(d)}</span><button class="btn sm" data-ibtake="${r.id}">Übernehmen</button><button class="btn sm ghost" data-ibdrop="${r.id}" aria-label="Verwerfen" title="Verwerfen">✕</button></div>`}).join('')}</div></div>`;
+}
+async function pullInbox(){
+  if(!sb||!sbUser)return;
+  const {data,error}=await sb.from('quest_inbox').select('id,title,day,quest_id,notes').order('id');
+  if(error){console.warn(error);return}
+  const before=JSON.stringify(inbox);inbox=data||[];
+  if(JSON.stringify(inbox)!==before&&!modalOpen()&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))render();
+}
+async function inboxDone(ids,take){
+  const rows=inbox.filter(r=>ids.includes(r.id));if(!rows.length)return;
+  inbox=inbox.filter(r=>!ids.includes(r.id));
+  if(take)rows.forEach(r=>{const t=addTask(r.title,quest(r.quest_id)?r.quest_id:null,inboxDay(r),false);if(t&&r.notes){t.notes=r.notes}});
+  if(take)commit();else render();
+  toast(take?(rows.length>1?`${rows.length} Aufgaben übernommen`:`„${rows[0].title}“ übernommen`):`„${rows[0].title}“ verworfen`);
+  const {error}=await sb.from('quest_inbox').delete().in('id',ids);if(error)console.warn(error);
+}
 function vHeute(){
   const k=today();const open=openDay(k);const oOpen=open.filter(t=>!t.questId);
   if(ui.questFilter&&!quest(ui.questFilter))ui.questFilter='';
@@ -734,6 +759,7 @@ function vHeute(){
   return `<div class="top"><div><div class="label">${fmtDayLong(k)}</div><h1>${greet}. Was bringt deine Quests heute voran?</h1></div></div>
   <div class="grid2">
     <div class="stack">
+      ${inboxCard()}
       ${od.length?`<div class="card"><div class="row between"><span class="label">Offen von früher · ${od.length}</span><button class="btn sm" id="rollAll">Alle auf heute</button></div>
         <div class="tlist" style="margin-top:10px">${od.map(t=>taskRow(t)).join('')}</div></div>`:''}
       <div class="card">
@@ -1167,6 +1193,9 @@ function bind(){
   on('[data-focus]','click',e=>{e.stopPropagation();focusTask(e.currentTarget.dataset.focus)});
   on('[data-today]','click',e=>{e.stopPropagation();moveTask(e.currentTarget.dataset.today,today())});
   on('[data-edit]','click',e=>editTask(e.currentTarget.dataset.edit));
+  one('#ibAll',el=>el.onclick=()=>inboxDone(inbox.map(r=>r.id),true));
+  on('[data-ibtake]','click',e=>inboxDone([+e.currentTarget.dataset.ibtake],true));
+  on('[data-ibdrop]','click',e=>inboxDone([+e.currentTarget.dataset.ibdrop],false));
   one('#rollAll',el=>el.onclick=()=>{const k=today();let o=nextOrder(k);overdue().forEach(t=>{t.day=k;t.order=o++});commit()});
   one('#foldOthers',el=>el.onclick=()=>{ui.othersOpen=!ui.othersOpen;saveUi();render()});
   one('#addToday',el=>el.onsubmit=e=>{e.preventDefault();lastQuest=qpVal('#addQuest');addTask($('#addTitle').value,lastQuest,today());setTimeout(()=>$('#addTitle')?.focus(),0)});
@@ -1687,16 +1716,17 @@ async function pull(){
   setSync('Synchronisiert');
 }
 async function onSignedIn(user){
-  sbUser=user;setSync('Verbinde …');await pull();
+  sbUser=user;setSync('Verbinde …');await pull();pullInbox();
   try{const {data}=await sb.from('quest_limits').select('max_bytes').eq('user_id',user.id).maybeSingle();if(data&&data.max_bytes)quotaMax=data.max_bytes}catch(e){}
   quotaCheck();
   if(channel)sb.removeChannel(channel);
   channel=sb.channel('quest-'+user.id)
     .on('postgres_changes',{event:'*',schema:'public',table:'quest_state',filter:'user_id=eq.'+user.id},p=>{if(p.new)applyRemote(p.new)})
+    .on('postgres_changes',{event:'*',schema:'public',table:'quest_inbox',filter:'user_id=eq.'+user.id},()=>pullInbox())
     .subscribe();
   render();setTimeout(maybeTour,600);
 }
-window.addEventListener('focus',()=>{if(sbUser)pull()});
+window.addEventListener('focus',()=>{if(sbUser){pull();pullInbox()}});
 window.addEventListener('online',()=>{if(sbUser){dirty=true;flush();pull()}});
 (async()=>{
   if(!window.supabase){setSync('Offline, nur lokal gespeichert');return}

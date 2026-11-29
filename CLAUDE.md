@@ -11,6 +11,7 @@ Der Nutzer spricht Deutsch, ist kein Entwickler und möchte eine schlichte, gut 
 ## Wo was liegt
 - **App:** `docs/index.html` (eine Datei, HTML/CSS/JS ohne Build). Online unter https://rallski.github.io/quest/ (GitHub Pages aus `main` / `docs`).
 - **Server:** Supabase-Projekt `vazmbgsfquwipidjkpta`, Tabelle `public.quest_state` (eine Zeile pro Konto, `state` jsonb, `updated_at` ms; neuerer Stand gewinnt). Zugangsdaten für die App in `docs/config.js` (öffentlicher Schlüssel, Schutz über RLS). Schema in `supabase.sql`. Sicherung des alten Stands in `public.quest_backup`. Speichergrenze pro Konto per Trigger (Standard 2 MB, eigenes Konto 20 MB in `public.quest_limits`), höchstens 100 Konten (Trigger auf `auth.users`). Die App zeigt die Nutzung in den Einstellungen und warnt ab 75 %. Zugriff für Claude über den Supabase-Connector (`execute_sql`).
+- **Eingang für Claude:** Neue Aufgaben für den Nutzer nicht in `quest_state` schreiben, sondern als Zeile in `public.quest_inbox` einfügen (`user_id`, `title`, optional `day` = 'YYYY-MM-DD' oder 'backlog' (leer = heute), `quest_id`, `notes`). Die App zeigt sie in „Heute“ unter „Von Claude“; der Nutzer übernimmt oder verwirft sie.
 - **Notion:** Seite „Quest-Zentrale“ mit Datenbank „Material“ für Notizen, Transkripte, Links. Die Quest-App plant, Notion enthält die Arbeit. Dazu die private Seite „Mein Assistent – Zielbild“ (Plan für einen persönlichen Assistenten mit Notion als Wissensbasis); vor Arbeit an diesem Thema zuerst lesen.
 
 ## Datenmodell (state)

@@ -71,3 +71,25 @@ create policy "eigene Daten löschen" on public.quest_state for delete to authen
 do $$ begin
   alter publication supabase_realtime add table public.quest_state;
 exception when duplicate_object then null; end $$;
+
+-- Eingang: Claude legt hier neue Aufgaben ab (nur hinzufügen, ändert nie den App-Stand).
+-- Die App zeigt sie in „Heute“ unter „Von Claude“; übernehmen oder verwerfen löscht die Zeile.
+create table if not exists public.quest_inbox (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  title      text not null check (length(title) between 1 and 300),
+  day        text,
+  quest_id   text,
+  notes      text,
+  created_at timestamptz not null default now()
+);
+alter table public.quest_inbox enable row level security;
+revoke all on public.quest_inbox from anon, authenticated;
+grant select, delete on public.quest_inbox to authenticated;
+drop policy if exists "eigenen Eingang lesen"   on public.quest_inbox;
+drop policy if exists "eigenen Eingang leeren"  on public.quest_inbox;
+create policy "eigenen Eingang lesen"  on public.quest_inbox for select to authenticated using (auth.uid() = user_id);
+create policy "eigenen Eingang leeren" on public.quest_inbox for delete to authenticated using (auth.uid() = user_id);
+do $$ begin
+  alter publication supabase_realtime add table public.quest_inbox;
+exception when duplicate_object then null; end $$;

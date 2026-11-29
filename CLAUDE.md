@@ -28,7 +28,7 @@ quests (id, title, desc, target, color, icon, notes, tracking, archived), tasks 
 - Lokal: `python -m http.server 8766 --bind 127.0.0.1` im Projektordner, dann `http://127.0.0.1:8766/docs/index.html?v=N` (Query gegen Cache). Testdaten und localStorage danach wieder entfernen.
 - Abläufe (Speichern, Timer, Tracking, Daten): ohne Screenshots, nur per JavaScript prüfen (Texte, Maße, Scrollwerte, Konsolenfehler).
 - Aussehen: höchstens ein kleines, verkleinertes Bild pro Ansicht.
-- Immer in der Bildschirmbreite des Nutzers testen (ca. 1900 × 850 px), zusätzlich Handy (375 px), wenn das Handy betroffen ist. Im Bericht kurz sagen, in welchen Breiten getestet wurde.
+- Tests auf das Nötigste beschränken (Token sparen): nur PC-Breite (ca. 1900 × 850 px), Handy (375 px) nur wenn es ausdrücklich ums Handy geht. Screenshots nur wenn fürs Aussehen wirklich nötig. Antworten kurz halten.
 - In der Cloud (ohne eingebauten Browser): soweit möglich per Skript prüfen (z. B. Headless-Browser) und dem Nutzer sagen, was er selbst anschauen sollte.
 
 ## Stand und Vorlieben

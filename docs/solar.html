@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solaranlage: Aufbau und Anmeldung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sachlich, wie ein guter Elektriker, der es am Küchentisch aufmalt
+   IDEA: Mappe mit zwei Blättern – Lage-/Schaltplan und Behördenleiter
+   PICTURE: Plan und Schaltplan nebeneinander; auf Blatt 2 eine Stufenleiter nach Anlagengröße
+   COLOUR and TYPE: Papierweiß, Tinte, Sonnenorange = Solarstrom, Blau = Netz/Netzbetreiber, Lila = Daten; Archivo / Archivo Narrow
+   LAYOUT: für Laptop, Reiter oben, zwei Spalten */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161a);--ink:light-dark(#1b1d21,#e9e7e1);--mute:light-dark(#5d6168,#a3a6ab);
+--line:light-dark(#d9d6cc,#33363c);--sun:light-dark(#d9590b,#ff8a3d);--grid:light-dark(#2b5f86,#7ab6e0);--green:light-dark(#dfe9d3,#1f2a1d);
+--green2:light-dark(#b9cfa3,#3a5034);--road:light-dark(#d4d2cc,#2a2c31);--card:light-dark(#ffffff,#1c1f24);--wifi:light-dark(#7b4fb0,#b892e6);--soft:light-dark(#f2efe6,#202329)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:28px max(4vw,20px);max-width:1400px;margin:0 auto}
+header.band{padding-bottom:0}
+h1{font-size:40px;line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+h2{font-size:28px;line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+.lead{max-width:72ch;color:var(--mute);margin:0}
+nav{display:flex;gap:6px;margin-top:22px;border-bottom:2px solid var(--line)}
+nav a{font:600 16px Archivo,system-ui,sans-serif;padding:12px 20px;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--sun)}
+nav a:focus-visible{outline:3px solid var(--sun)}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+svg{color:var(--ink);font-family:"Archivo Narrow",sans-serif;display:block;width:100%;height:auto}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.sc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+button,select,input{font:inherit}
+.sc button{font-weight:600;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.sc button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#desc{min-height:3.2em;margin:4px 0 16px;max-width:80ch}
+.comm{display:grid;gap:8px;margin-top:16px}
+.comm div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
+.comm b{color:var(--wifi)}.comm .e b{color:var(--sun)}.comm .n b{color:var(--grid)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;counter-increment:s}
+.steps li b{display:block;font-size:16px}
+.steps li b::before{content:counter(s) ". ";color:var(--mute)}
+.tag{display:inline-block;font:600 12px Archivo,system-ui,sans-serif;padding:1px 7px;border-radius:6px;color:#fff;vertical-align:1px}
+.t-n{background:var(--grid)}.t-s{background:var(--sun)}.t-w{background:var(--wifi)}.t-b{background:var(--ink);color:var(--bg)}
+.calc{border-left:3px solid var(--sun);padding:10px 14px;background:var(--card);border-radius:0 8px 8px 0;margin:10px 0;font-size:15px}
+.note{font-size:13px;color:var(--mute)}
+/* Blatt 2 */
+.axis{position:relative;height:56px;margin:18px 0 6px}
+.axis .bar{position:absolute;left:0;right:0;top:22px;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--green2) 0 9.6%,var(--sun) 9.6% 20%,var(--grid) 20% 70%,var(--ink) 70%)}
+.axis span{position:absolute;top:38px;font:600 13px "Archivo Narrow",system-ui,sans-serif;transform:translateX(-50%);white-space:nowrap}
+.axis i{position:absolute;top:0;font:600 13px Archivo,system-ui,sans-serif;font-style:normal;transform:translateX(-50%);white-space:nowrap;color:var(--sun)}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.tier{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,box-shadow .2s}
+.tier.on{border-color:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 25%,transparent)}
+.tier h3{font-size:20px;margin:0}
+.tier .rng{font:600 15px "Archivo Narrow",system-ui,sans-serif;color:var(--mute)}
+.tier ul{margin:0;padding-left:18px;font-size:15px}.tier li{margin-bottom:4px}
+.tier .who{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+.extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.extra div{background:var(--soft);border-radius:12px;padding:14px;font-size:15px}
+.extra b{display:block;font-size:17px;margin-bottom:4px}
+.tool{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:start}
+.fld{display:grid;gap:6px;margin-bottom:16px}
+.fld label{font-weight:600}
+.fld input[type=range]{width:100%;accent-color:var(--sun);min-height:32px}
+.fld output{font:800 28px Archivo,system-ui,sans-serif}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 14%,var(--card))}
+#res h3{font-size:24px;margin:0 0 4px}
+#todo{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+#todo li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;background:var(--soft);border-radius:10px}
+#todo li::before{content:"";width:20px;height:20px;border:2px solid var(--ink);border-radius:5px;margin-top:2px}
+.warn{border-left:3px solid var(--grid);padding:8px 12px;background:var(--soft);border-radius:0 8px 8px 0;font-size:15px;margin-top:12px}
+@media(max-width:1000px){.two,.tool{grid-template-columns:minmax(0,1fr)}.tiers,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.extra{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.dash{animation:run 1.4s linear infinite}}
+@keyframes run{to{stroke-dashoffset:-20}}
+</style>
+</head>
+<body>
+<header class="band">
+<a href="./" style="display:inline-block;margin-bottom:14px;color:var(--mute);text-decoration:none;font-weight:600">← Zurück zu Quest</a>
+<h1>Solaranlage am Haus: Aufbau und Anmeldung</h1>
+<p class="lead">Wie Module, Speicher, Zählerschrank und Messgerät zusammenhängen, und ab welcher Anlagengröße wer Bescheid bekommen muss. Stand Dezember 2026, Deutschland.</p>
+<nav aria-label="Ansicht">
+<a href="#aufbau" id="n-aufbau">Aufbau</a>
+<a href="#anmeldung" id="n-anmeldung">Anmeldung und Grenzen</a>
+</nav>
+</header>
+
+<section id="aufbau" class="band">
+<div class="sc" role="group" aria-label="Situation wählen" id="sc"></div>
+<p id="desc"></p>
+<div class="two">
+<div>
+<figure class="card">
+<svg viewBox="0 0 680 470" role="img" aria-label="Lageplan: Straße im Süden, Haus nördlich davon mit Garage, Hausanschluss und Zählerschrank zur Straße, Küche und Wohnzimmer im Haus, Garten mit Hütte im Osten.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+<pattern id="pv" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#26384d"/><path d="M0 0H12M0 0V12" stroke="#7d9ab8" stroke-width="1"/></pattern>
+</defs>
+<rect x="400" y="40" width="260" height="320" rx="6" fill="var(--green)" stroke="var(--green2)"/>
+<text x="640" y="345" text-anchor="end" font-size="13" fill="var(--mute)">Garten</text>
+<g fill="var(--green2)"><circle cx="630" cy="80" r="16"/><circle cx="610" cy="270" r="12"/><circle cx="430" cy="320" r="10"/></g>
+<rect x="0" y="384" width="680" height="64" fill="var(--road)"/>
+<path d="M0 416H680" stroke="var(--bg)" stroke-width="3" stroke-dasharray="22 16"/>
+<text x="20" y="440" font-size="14" font-weight="600" fill="currentColor">Straße</text>
+<text x="660" y="404" text-anchor="end" font-size="12" fill="var(--mute)">West ← → Ost</text>
+<rect x="0" y="366" width="680" height="18" fill="var(--line)" opacity=".6"/>
+<rect x="110" y="70" width="270" height="270" rx="4" fill="var(--card)" stroke="currentColor" stroke-width="2.5"/>
+<text x="245" y="92" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Wohnhaus</text>
+<rect x="122" y="104" width="112" height="92" rx="4" fill="none" stroke="var(--line)"/>
+<text x="130" y="122" font-size="12" fill="var(--mute)">Küche</text>
+<g font-size="12" fill="currentColor"><rect x="130" y="132" width="44" height="26" rx="3" fill="var(--bg)" stroke="currentColor"/><text x="152" y="150" text-anchor="middle">Herd</text>
+<rect x="180" y="132" width="46" height="26" rx="3" fill="var(--bg)" stroke="currentColor"/><text x="203" y="150" text-anchor="middle">Ofen</text></g>
+<rect x="246" y="104" width="122" height="92" rx="4" fill="none" stroke="var(--line)"/>
+<text x="254" y="122" font-size="12" fill="var(--mute)">Wohnzimmer</text>
+<g font-size="12" fill="currentColor"><circle cx="272" cy="150" r="11" fill="var(--bg)" stroke="currentColor"/><text x="272" y="176" text-anchor="middle">Lampe</text>
+<rect x="306" y="136" width="50" height="28" rx="2" fill="var(--bg)" stroke="currentColor"/><text x="331" y="155" text-anchor="middle">TV</text></g>
+<rect x="110" y="250" width="120" height="90" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+<text x="202" y="274" text-anchor="middle" font-size="13" fill="currentColor">Garage</text>
+<path d="M120 340H220" stroke="currentColor" stroke-width="4" stroke-dasharray="6 4"/>
+<rect x="118" y="284" width="56" height="40" rx="3" fill="var(--grid)"/>
+<text x="146" y="300" text-anchor="middle" font-size="11" fill="#fff">Zähler-</text>
+<text x="146" y="314" text-anchor="middle" font-size="11" fill="#fff">schrank</text>
+<rect x="186" y="294" width="36" height="22" rx="3" fill="var(--card)" stroke="var(--grid)" stroke-width="2"/>
+<text x="204" y="309" text-anchor="middle" font-size="11" fill="var(--grid)">HAK</text>
+<path d="M204 384V318" stroke="var(--grid)" stroke-width="4"/>
+<path d="M186 305H176" stroke="var(--grid)" stroke-width="3"/>
+<text x="212" y="362" font-size="12" fill="var(--grid)">Erdkabel vom Netz</text>
+<rect x="480" y="110" width="130" height="100" rx="3" fill="url(#pv)" stroke="currentColor" stroke-width="2"/>
+<text x="545" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">Hütte mit Solarmodulen</text>
+<rect x="470" y="222" width="58" height="34" rx="4" fill="var(--sun)"/>
+<text x="499" y="244" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">Speicher</text>
+<circle cx="380" cy="239" r="9" fill="var(--card)" stroke="var(--sun)" stroke-width="3"/>
+<text x="372" y="262" text-anchor="end" font-size="12" fill="currentColor">Steckdose außen</text>
+<path d="M545 210V222" stroke="var(--sun)" stroke-width="4"/>
+<path class="dash" d="M470 239H392" stroke="var(--sun)" stroke-width="4" stroke-dasharray="10 10" fill="none" marker-end="url(#ah)"/>
+<text x="431" y="258" text-anchor="middle" font-size="12" fill="var(--sun)">Kabel</text>
+<path class="dash" d="M371 239H260V244H146V282" stroke="var(--sun)" stroke-width="3" stroke-dasharray="10 10" fill="none" marker-end="url(#ah)"/>
+<text x="268" y="286" font-size="12" fill="var(--mute)">Leitung in der Wand</text>
+<path d="M174 292C215 228 400 200 468 228" stroke="var(--wifi)" stroke-width="2" stroke-dasharray="3 5" fill="none" marker-end="url(#ah)"/>
+<text x="250" y="212" font-size="12" fill="var(--wifi)">Messwert per WLAN</text>
+<g transform="translate(60 70)"><path d="M0 -26L9 6L0 0L-9 6z" fill="currentColor"/><text y="24" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">N</text></g>
+</svg>
+<figcaption>Lageplan, schematisch und nicht maßstäblich.</figcaption>
+</figure>
+<div class="comm" aria-label="Was mit wem verbunden ist">
+<h3 style="margin:8px 0 0">Was mit wem verbunden ist</h3>
+<div class="e"><b>Strom, Solar</b><span>Module → Speicher (Gleichstrom) → Wechselrichter → Außensteckdose → eigener Stromkreis → Sicherungskasten</span></div>
+<div class="n"><b>Strom, Netz</b><span>Straße → Hausanschlusskasten → Zähler → Shelly-Zangen → FI → Sicherungen → Stromkreise im Haus</span></div>
+<div><b>Daten</b><span>Shelly misst am Zähler → über euer WLAN → Speicher regelt danach seine Abgabe. Speicher und Shelly melden sich zusätzlich an ihre Handy-Apps.</span></div>
+</div>
+</div>
+
+<figure class="card">
+<svg viewBox="0 0 640 880" role="img" aria-label="Schaltplan: Ortsnetz, Hausanschlusskasten, Hauptschalter, Stromzähler, Shelly-Stromzangen, FI-Schalter, Sicherungen für Herd, Backofen, Licht, Steckdosen und einen eigenen Stromkreis für die Außensteckdose mit Speicher und Solarmodulen. Der Shelly meldet über den WLAN-Router an den Speicher.">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="640" height="44" fill="var(--road)"/>
+<text x="20" y="28" font-size="14" font-weight="600" fill="currentColor">Straße: Ortsnetz des Netzbetreibers, 3 Phasen L1 L2 L3</text>
+<path d="M0 78H640" stroke="currentColor" stroke-dasharray="8 6" opacity=".5"/>
+<text x="630" y="72" text-anchor="end" font-size="12" fill="var(--mute)">Hauswand</text>
+<path d="M46 100V306M40 100H52M40 306H52" stroke="var(--grid)" stroke-width="2"/>
+<text transform="translate(32 203) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--grid)">Netzbetreiber</text>
+<path d="M46 320V612M40 320H52M40 612H52" stroke="currentColor" stroke-width="2"/>
+<text transform="translate(32 466) rotate(-90)" text-anchor="middle" font-size="12" fill="currentColor">eure Hausinstallation</text>
+<rect x="62" y="178" width="566" height="310" rx="10" fill="none" stroke="var(--mute)" stroke-dasharray="6 5"/>
+<text x="236" y="198" font-size="13" font-weight="600" fill="var(--mute)">Zählerschrank (Garage)</text>
+<path d="M150 44V440" stroke="var(--grid)" stroke-width="5"/>
+<g font-size="13" text-anchor="middle" fill="currentColor">
+<rect x="68" y="100" width="164" height="56" rx="6" fill="var(--card)" stroke="var(--grid)" stroke-width="2"/>
+<text x="150" y="124" font-weight="600">Hausanschlusskasten</text><text x="150" y="142" font-size="11" fill="var(--mute)">Hauptsicherungen, verplombt</text>
+<rect x="95" y="210" width="110" height="30" rx="5" fill="var(--card)" stroke="currentColor"/>
+<text x="150" y="230">Hauptschalter</text>
+<rect x="80" y="254" width="140" height="56" rx="6" fill="var(--grid)"/>
+<text x="150" y="277" font-weight="600" fill="#fff">Stromzähler</text><text x="150" y="295" font-size="11" fill="#fff">rechnet L1–L3 zusammen</text>
+<ellipse cx="150" cy="346" rx="16" ry="7" fill="none" stroke="var(--wifi)" stroke-width="3"/>
+<path d="M166 346H240" stroke="var(--wifi)" stroke-width="2"/>
+<rect x="240" y="326" width="150" height="40" rx="6" fill="var(--wifi)"/>
+<text x="315" y="344" fill="#fff" font-weight="600">Shelly-Messgerät</text><text x="315" y="359" font-size="11" fill="#fff">Stromzangen um L1–L3</text>
+<rect x="95" y="388" width="110" height="34" rx="5" fill="var(--card)" stroke="currentColor"/>
+<text x="150" y="410">FI-Schalter</text>
+<rect x="450" y="104" width="130" height="44" rx="6" fill="var(--card)" stroke="var(--wifi)" stroke-width="2"/>
+<text x="515" y="122" font-weight="600" fill="var(--wifi)">WLAN-Router</text><text x="515" y="139" font-size="11" fill="var(--mute)">auch zu den Handy-Apps</text>
+</g>
+<text id="gv" x="240" y="288" font-size="15" font-weight="600" fill="var(--grid)"></text>
+<path d="M390 340H510V152" stroke="var(--wifi)" stroke-width="2" stroke-dasharray="3 5" fill="none" marker-end="url(#a2)"/>
+<text x="518" y="250" font-size="12" fill="var(--wifi)">Messwert</text>
+<path d="M580 126H634V694H621" stroke="var(--wifi)" stroke-width="2" stroke-dasharray="3 5" fill="none" marker-end="url(#a2)"/>
+<path d="M80 440H600" stroke="currentColor" stroke-width="4"/>
+<text x="600" y="432" text-anchor="end" font-size="11" fill="var(--mute)">Sicherungen (LS), eine je Stromkreis und Phase</text>
+<g id="cir"></g>
+<rect x="490" y="640" width="140" height="210" rx="8" fill="none" stroke="var(--green2)" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="560" y="868" text-anchor="middle" font-size="12" fill="var(--mute)">Hütte im Garten</text>
+<rect x="503" y="656" width="114" height="78" rx="6" fill="var(--sun)"/>
+<g text-anchor="middle" fill="#fff"><text x="560" y="676" font-size="13" font-weight="600">Speicher</text><text x="560" y="692" font-size="11">Akku + Wechselrichter</text><text id="bv" x="560" y="712" font-size="12" font-weight="600"></text></g>
+<rect x="503" y="770" width="114" height="52" rx="6" fill="#26384d"/>
+<g text-anchor="middle" fill="#fff"><text x="560" y="792" font-size="13" font-weight="600">Solarmodule</text><text x="560" y="809" font-size="11">auf dem Dach</text></g>
+<path class="dash" d="M560 770V736" stroke="var(--sun)" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#a2)"/>
+<text id="pvv" x="552" y="758" text-anchor="end" font-size="12" font-weight="600" fill="var(--sun)"></text>
+<path class="dash" d="M560 656V612" stroke="var(--sun)" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#a2)"/>
+<text id="ov" x="552" y="630" text-anchor="end" font-size="12" font-weight="600" fill="var(--sun)"></text>
+<rect x="508" y="452" width="104" height="166" rx="8" fill="none" stroke="var(--sun)" stroke-width="2.5"/>
+<rect x="250" y="676" width="200" height="66" rx="8" fill="var(--card)" stroke="var(--sun)" stroke-width="2"/>
+<g text-anchor="middle"><text x="350" y="700" font-size="14" font-weight="600" fill="var(--sun)">ready2plugin</text><text x="350" y="718" font-size="11" fill="currentColor">Software im Speicher, soll die</text><text x="350" y="732" font-size="11" fill="currentColor">orange umrandete Leitung schützen</text></g>
+<path d="M450 712C478 712 490 704 503 700" stroke="var(--sun)" stroke-width="2" fill="none" marker-end="url(#a2)"/>
+<text id="hv" x="80" y="660" font-size="15" font-weight="600" fill="currentColor"></text>
+<text x="80" y="680" font-size="11" fill="var(--mute)">inkl. Kühlschrank und Standby</text>
+</svg>
+<figcaption>Von oben nach unten: üblicher Aufbau eines Hausanschlusses. Bis einschließlich Zähler gehört alles dem Netzbetreiber. Welche Phase welcher Stromkreis hat, ist hier ein Beispiel.</figcaption>
+</figure>
+</div>
+
+<h2 style="margin-top:36px">Von der Straße bis zur Steckdose</h2>
+<ol class="steps">
+<li><b>Erdkabel <span class="tag t-n">Netzbetreiber</span></b>Kommt aus dem Ortsnetz unter der Straße, mit drei Phasen L1, L2, L3.</li>
+<li><b>Hausanschlusskasten <span class="tag t-n">Netzbetreiber</span></b>Das Erste im Haus. Darin sitzen die Hauptsicherungen. Verplombt.</li>
+<li><b>Hauptschalter und Zähler <span class="tag t-n">Netzbetreiber</span></b>Der Zähler zählt Bezug und Einspeisung getrennt und rechnet dabei die drei Phasen im selben Moment zusammen.</li>
+<li><b>Shelly <span class="tag t-w">Messung</span></b>Stromzangen direkt hinter dem Zähler. Hier gilt die 800-W-Grenze. Der Messwert geht per WLAN an den Speicher.</li>
+<li><b>FI-Schalter</b>Schaltet ab, wenn Strom über einen Menschen oder ein defektes Gerät abfließt.</li>
+<li><b>Sicherungen (LS)</b>Eine je Stromkreis, jeder hängt an einer Phase. Der Herd hat drei, weil seine Platten auf alle drei Phasen verteilt sind.</li>
+<li><b>Außensteckdose <span class="tag t-s">Solar</span></b>Am besten auf eigenem Stromkreis. Der Speicher speist nur auf dieser einen Phase ein.</li>
+<li><b>Speicher mit ready2plugin <span class="tag t-s">Solar</span></b>Gibt bis 800 W ab, mit ready2plugin laut Hersteller bis 2300 W über Schuko.</li>
+</ol>
+
+<div class="two" style="margin-top:28px">
+<div>
+<h2>Warum ready2plugin?</h2>
+<p>Die Sicherung sieht nur den Strom aus dem Zählerschrank, nicht den vom Speicher. Hängen am selben Stromkreis noch andere Geräte, kann sich beides in der Leitung addieren:</p>
+<div class="calc">Sicherung 16 A ≈ 3700 W aus dem Netz + 2300 W vom Speicher = bis zu 6000 W in einer Leitung für 3700 W, ohne dass die Sicherung auslöst.</div>
+<p>ready2plugin soll das laut Maxxisun verhindern. Wie genau, legt der Hersteller nicht offen. Hat die Außensteckdose einen eigenen Stromkreis, trägt die Leitung nur den Speicherstrom, und das Problem entsteht gar nicht erst. Die klassische Alternative ist eine Einspeisesteckdose (z. B. Wieland) vom Elektriker.</p>
+</div>
+<div>
+<h2>Und die drei Phasen?</h2>
+<p>Der Speicher speist nur auf einer Phase ein, zum Beispiel L1. Strom von L1 kommt nicht auf L2 oder L3. Hängen Herdplatten an L2, fließt der Solarstrom physikalisch über L1 zur Straße und der Herd zieht über L2 aus dem Netz.</p>
+<p>Ein phasensaldierender Zähler rechnet beides im selben Moment gegeneinander, auf der Rechnung zählt also nur die Summe. Über die Zeit wird nichts verrechnet: Bezug und Einspeisung laufen auf getrennten Zählwerken. Ob euer Zähler phasensaldierend ist, steht im Datenblatt oder sagt der Messstellenbetreiber.</p>
+</div>
+</div>
+</section>
+
+<section id="anmeldung" class="band" hidden>
+<h2>Was ihr ab welcher Größe tun müsst</h2>
+<p class="lead">Zwei Stellen: das <b>Marktstammdatenregister</b> der Bundesnetzagentur (online, immer) und euer <b>Netzbetreiber</b> (erst ab einer bestimmten Größe). Entscheidend sind zwei Zahlen: die Leistung der Module in Wp und was höchstens ins Netz gehen kann.</p>
+
+<div class="axis" aria-hidden="true">
+<div class="bar"></div>
+<span style="left:0;transform:none">0 Wp</span><span style="left:9.6%">960 Wp</span><span style="left:20%">2000 Wp</span><span style="left:70%">7000 Wp</span><span style="left:100%;transform:translateX(-100%)">10000 Wp</span>
+<i id="mark" style="left:18%">▼ ihr</i>
+</div>
+
+<div class="tiers">
+<article class="tier" id="t0"><h3>Kleines Balkonkraftwerk</h3><div class="rng">bis 960 Wp · max. 800 W ins Hausnetz</div>
+<ul><li>Normale Schuko-Steckdose reicht</li><li>Kein Elektriker nötig</li><li>Eintrag ins Marktstammdatenregister, innerhalb eines Monats nach Inbetriebnahme</li><li>Speicher dort zusätzlich als eigene Einheit eintragen</li></ul>
+<div class="who"><span class="tag t-b">Bundesnetzagentur</span></div></article>
+<article class="tier" id="t1"><h3>Großes Balkonkraftwerk</h3><div class="rng">961 bis 2000 Wp · max. 800 W ins Hausnetz</div>
+<ul><li>Nach der neuen Produktnorm Einspeisesteckdose (z. B. Wieland) statt Schuko</li><li>Sonst wie links: nur Marktstammdatenregister, Speicher extra</li><li>Keine Meldung an den Netzbetreiber mehr nötig</li></ul>
+<div class="who"><span class="tag t-b">Bundesnetzagentur</span><span class="tag t-s">Elektriker für die Dose</span></div></article>
+<article class="tier" id="t2"><h3>Kleinsterzeugungsanlage</h3><div class="rng">über 2000 Wp · max. 800 VA am Netzanschluss</div>
+<ul><li>Neue Klasse nach VDE-AR-N 4105:2026-03</li><li>Marktstammdatenregister <b>und</b> Formular F.1.2 an den Netzbetreiber, das ihr selbst ausfüllen dürft</li><li>Anschluss laut Norm über Einspeisesteckdose vom Elektriker. MaxxiCharge sagt, mit ready2plugin reiche Schuko</li><li>Gilt erst, wenn euer Netzbetreiber die neuen Anschlussbedingungen übernommen hat</li></ul>
+<div class="who"><span class="tag t-b">Bundesnetzagentur</span><span class="tag t-n">Netzbetreiber</span></div></article>
+<article class="tier" id="t3"><h3>Normale PV-Anlage</h3><div class="rng">mehr als 800 VA ins Netz</div>
+<ul><li>Installation und Anmeldung über einen Elektrofachbetrieb</li><li>Anmeldung beim Netzbetreiber vor dem Anschluss, mit Datenblättern und Zertifikaten</li><li>Marktstammdatenregister wie immer</li><li>Weitere Pflichten je nach Größe, siehe unten</li></ul>
+<div class="who"><span class="tag t-b">Bundesnetzagentur</span><span class="tag t-n">Netzbetreiber</span><span class="tag t-s">Elektrofachbetrieb</span></div></article>
+</div>
+
+<div class="extra">
+<div><b>Ab 2 kWp</b>Gilt für Anlagen, die keine Balkonkraftwerke sind: ohne Smart Meter darf höchstens 60 % der Modulleistung ins Netz, und bei negativen Strompreisen gibt es keine Vergütung. Mit 800-W-Grenze am Netz merkt ihr davon praktisch nichts.</div>
+<div><b>Ab 7 kWp</b>Pflicht für ein intelligentes Messsystem (Smart Meter) mit Steuerbox, über die der Netzbetreiber die Einspeisung drosseln kann.</div>
+<div><b>Immer</b>Eintrag ins Marktstammdatenregister innerhalb eines Monats nach Inbetriebnahme, Speicher als eigene Einheit. Ändert sich die Modulleistung, den Eintrag anpassen.</div>
+</div>
+
+<h2 style="margin-top:40px">Was heißt das für euch?</h2>
+<div class="tool">
+<div class="card">
+<div class="fld"><label for="wp">Modulleistung insgesamt</label><output id="wpo" for="wp"></output>
+<input type="range" id="wp" min="300" max="10000" step="100" value="1800"></div>
+<div class="fld"><label id="l-net">Was darf höchstens ins Netz?</label>
+<div class="seg" role="group" aria-labelledby="l-net" id="net"><button type="button" data-v="0" aria-pressed="true">bis 800 W</button><button type="button" data-v="1" aria-pressed="false">mehr als 800 W</button></div></div>
+<div class="fld"><label id="l-sp">Mit Speicher?</label>
+<div class="seg" role="group" aria-labelledby="l-sp" id="sp"><button type="button" data-v="1" aria-pressed="true">ja</button><button type="button" data-v="0" aria-pressed="false">nein</button></div></div>
+<div class="fld"><label id="l-st">Anschluss</label>
+<div class="seg" role="group" aria-labelledby="l-st" id="st"><button type="button" data-v="s" aria-pressed="true">Schuko</button><button type="button" data-v="r" aria-pressed="false">Schuko + ready2plugin</button><button type="button" data-v="w" aria-pressed="false">Einspeisesteckdose</button></div></div>
+</div>
+<div id="res"><h3 id="rt"></h3><p id="rs" style="margin:0;color:var(--mute)"></p><ul id="todo"></ul><div class="warn" id="rw" hidden></div></div>
+</div>
+
+<p class="note" style="margin-top:28px">Zusammengestellt aus Berichten zu Solarpaket I, DIN VDE V 0126-95, VDE-AR-N 4105:2026-03 und Solarspitzengesetz. Die VDE-Regeln sind kein Gesetz und gelten erst über die Anschlussbedingungen des Netzbetreibers; laut Übergangsregel teils erst ab März 2027. Keine Rechtsberatung, vor dem Kauf beim Netzbetreiber nachfragen.</p>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* Reiter */
+const tabs=["aufbau","anmeldung"];
+function route(){const h=location.hash.slice(1);const cur=tabs.includes(h)?h:"aufbau";
+ tabs.forEach(t=>{$(t).hidden=t!==cur;$("n-"+t).setAttribute("aria-current",t===cur?"page":"false")})}
+addEventListener("hashchange",route);route();
+
+/* Blatt 1 */
+const S=[
+{k:"Mittag, wenig Verbrauch",pv:1800,bat:1400,out:400,grid:0,c:[0,0,0,100],rest:300,
+ d:"Die Sonne liefert viel, im Haus läuft fast nur der Fernseher. Der Speicher gibt so viel ab, wie das Haus braucht, der Rest lädt den Akku. Am Zähler fließt in der Summe fast nichts."},
+{k:"Mittag, Herd + Ofen",pv:1800,bat:-500,out:2300,grid:200,c:[1200,1000,0,0],rest:300,
+ d:"Herd und Ofen laufen, das Haus braucht 2500 W. Der Speicher gibt 2300 W auf L1 ab, mehr als 800 W, also nur mit ready2plugin oder Einspeisesteckdose. Was auf L2 und L3 fehlt, kommt physikalisch aus dem Netz, der Zähler verrechnet die Phasen. Unterm Strich 200 W Bezug."},
+{k:"Akku voll, Sonne",pv:1200,bat:0,out:1200,grid:-800,c:[0,0,0,100],rest:300,
+ d:"Der Akku ist voll, das Haus braucht 400 W, und 800 W dürfen ins Netz. Mehr ist nicht erlaubt, deshalb drosselt der Speicher die Module auf 1200 W."},
+{k:"Abend",pv:0,bat:-600,out:600,grid:0,c:[0,0,60,120],rest:420,
+ d:"Keine Sonne mehr. Der Akku versorgt Lampe, Fernseher und den Rest, bis er leer ist. Danach kommt der Strom wieder ganz aus dem Netz."}];
+const N=["Herd","Backofen","Lampe","Fernseher"],D=["L1 + L2 + L3","an L2","Licht, an L3","Steckdosen, L2"],X=[120,230,340,450];
+const W=v=>Math.abs(v).toLocaleString("de-DE")+" W";
+const sc=$("sc");
+$("cir").innerHTML=X.map((x,i)=>`<path d="M${x} 440V540" stroke="currentColor" stroke-width="2"/>
+<rect x="${x-24}" y="455" width="48" height="22" rx="3" fill="var(--card)" stroke="currentColor"/>
+<text x="${x}" y="470" text-anchor="middle" font-size="11" fill="currentColor">${i?"LS":"3× LS"}</text>
+<rect x="${x-48}" y="540" width="96" height="72" rx="6" fill="var(--card)" stroke="currentColor"/>
+<text x="${x}" y="562" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">${N[i]}</text>
+<text x="${x}" y="578" text-anchor="middle" font-size="11" fill="var(--mute)">${D[i]}</text>
+<text id="c${i}" x="${x}" y="599" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor"></text>`).join("")+
+`<path d="M560 440V540" stroke="var(--sun)" stroke-width="3"/>
+<rect x="540" y="455" width="40" height="22" rx="3" fill="var(--card)" stroke="var(--sun)"/>
+<text x="560" y="470" text-anchor="middle" font-size="11" fill="var(--sun)">LS</text>
+<rect x="516" y="540" width="88" height="56" rx="6" fill="var(--card)" stroke="var(--sun)" stroke-width="2"/>
+<text x="560" y="562" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Steckdose</text>
+<text x="560" y="578" text-anchor="middle" font-size="11" fill="var(--mute)">außen, an L1</text>`;
+function render(i){
+ const x=S[i];
+ [...sc.children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+ $("desc").textContent=x.d;
+ x.c.forEach((v,j)=>{const t=$("c"+j);t.textContent=v?W(v):"aus";t.setAttribute("fill",v?"currentColor":"var(--mute)")});
+ $("hv").textContent="Haus braucht gerade "+W(x.c.reduce((a,b)=>a+b,0)+x.rest);
+ $("gv").textContent=x.grid<0?W(x.grid)+" ins Netz (max. 800)":x.grid>0?W(x.grid)+" aus dem Netz":"≈ 0 W in der Summe";
+ $("bv").textContent=x.bat>0?"lädt "+W(x.bat):x.bat<0?"gibt "+W(x.bat)+" ab":"voll";
+ $("pvv").textContent=x.pv?W(x.pv):"0 W";
+ $("ov").textContent=W(x.out)+(x.out>800?" (über 800)":"");
+}
+sc.innerHTML=S.map((x,i)=>`<button type="button" id="s${i}">${x.k}</button>`).join("");
+sc.addEventListener("click",e=>{const b=e.target.closest("button");if(b)render(+b.id.slice(1))});
+render(1);
+
+/* Blatt 2 */
+const st={wp:1800,net:0,sp:1,con:"s"};
+function seg(id,key,num){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ st[key]=num?+b.dataset.v:b.dataset.v;[...$(id).children].forEach(c=>c.setAttribute("aria-pressed",c===b));calc()})}
+seg("net","net",1);seg("sp","sp",1);seg("st","con",0);
+$("wp").addEventListener("input",e=>{st.wp=+e.target.value;calc()});
+function calc(){
+ const wp=st.wp;$("wpo").textContent=wp.toLocaleString("de-DE")+" Wp";
+ $("mark").style.left=Math.min(98,Math.max(2,wp/100))+"%";
+ const t=st.net?3:wp>2000?2:wp>960?1:0;
+ for(let i=0;i<4;i++)$("t"+i).classList.toggle("on",i===t);
+ const T=["Kleines Balkonkraftwerk","Großes Balkonkraftwerk","Kleinsterzeugungsanlage","Normale PV-Anlage"];
+ const L=[],warn=[];
+ L.push("Anlage im Marktstammdatenregister der Bundesnetzagentur eintragen, spätestens einen Monat nach Inbetriebnahme");
+ if(st.sp)L.push("Speicher dort zusätzlich als eigene Einheit eintragen");
+ if(t===2)L.push("Formular F.1.2 beim Netzbetreiber einreichen, vorher fragen, ob er Kleinsterzeugungsanlagen schon annimmt");
+ if(t===3){L.push("Elektrofachbetrieb beauftragen, der die Anlage beim Netzbetreiber anmeldet, bevor sie ans Netz geht");
+  if(wp>=7000)L.push("Smart Meter mit Steuerbox, Pflicht ab 7 kWp");
+  else if(wp>=2000)L.push("Ohne Smart Meter höchstens 60 % der Modulleistung einspeisen");}
+ if(t===1&&st.con==="s")warn.push("Über 960 Wp verlangt die Produktnorm eine Einspeisesteckdose statt Schuko.");
+ if(t===2&&st.con==="s")warn.push("Für eine Kleinsterzeugungsanlage sieht die Norm eine Einspeisesteckdose vom Elektriker vor.");
+ if(t===2&&st.con==="r")warn.push("Dass Schuko mit ready2plugin hier reicht, sagt der Hersteller. Lasst euch das vom Netzbetreiber bestätigen.");
+ if(st.con==="s"&&!st.net&&st.sp)L.push("Der Speicher darf über Schuko höchstens 800 W ins Hausnetz abgeben");
+ if(st.con==="w"&&t<3)L.push("Einspeisesteckdose vom Elektriker setzen lassen, am besten auf eigenem Stromkreis");
+ if(st.con==="r")L.push("Prüfen lassen, ob die Außensteckdose einen eigenen Stromkreis hat");
+ if(wp>2000&&!st.net&&wp>=7000)warn.push("Ab 7 kWp kann die Smart-Meter-Pflicht greifen. Ob sie auch für Anlagen mit 800-VA-Grenze gilt, klärt der Netzbetreiber.");
+ $("rt").textContent=T[t];
+ $("rs").textContent=wp.toLocaleString("de-DE")+" Wp, "+(st.net?"mehr als 800 W":"bis 800 W")+" ins Netz"+(st.sp?", mit Speicher":"");
+ $("todo").replaceChildren(...L.map(x=>{const li=document.createElement("li");li.textContent=x;return li}));
+ $("rw").hidden=!warn.length;$("rw").textContent=warn.join(" ");
+}
+calc();
+}
+</script>
+</body>
+</html>

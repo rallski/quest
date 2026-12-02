@@ -57,6 +57,8 @@ main{height:100vh;height:100dvh;overflow:auto;overscroll-behavior:contain;paddin
 .nav button{display:flex;justify-content:space-between;align-items:center;border:0;background:none;padding:7px 9px;border-radius:7px;cursor:pointer;color:var(--muted);text-align:left}
 .nav button:hover{background:var(--raised);color:var(--fg)}
 .nav button.on{background:var(--raised);color:var(--fg)}
+.nav a.navlink{display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border-radius:7px;color:var(--muted);text-decoration:none;margin-top:6px}
+.nav a.navlink:hover{background:var(--raised);color:var(--fg)}
 kbd{font-family:var(--mono);font-size:10.5px;color:var(--faint);border:1px solid var(--line-2);border-radius:4px;padding:0 4px;line-height:16px}
 .label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .meta{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
@@ -525,7 +527,7 @@ const LS='quest-app-v1', UIKEY='quest-ui-v1';
 const VIEWS={heute:'Heute',plan:'Plan',kalender:'Kalender',fokus:'Fokus',quests:'Quests',review:'Review'};
 const VKEYS={heute:'1',plan:'2',kalender:'3',fokus:'F',quests:'4',review:'5'};
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
-const APP_VERSION='1.19';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
+const APP_VERSION='1.20';  // bei jeder Änderung um 0.01 erhöhen (1.01, 1.02, …)
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const blankSettings=()=>({theme:'auto',weeklyTarget:20,vision:''});
 const blank=()=>({v:2,quests:[],tasks:[],milestones:[],sessions:[],recurring:[],logs:[],running:null,reviews:{},settings:blankSettings(),updatedAt:0});
@@ -769,7 +771,7 @@ const posToggle=()=>`<span class="pos" role="group" aria-label="Neue Aufgaben ei
 function renderSide(){
   const ws=weekStart();const cur=sessionsBetween(...weekRange(ws));const m=byQuest(cur);const qs=qsum(cur);const tg=target();
   $('#side').innerHTML=`<div class="brand"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="36 12" transform="rotate(-90 10 10)"/><circle cx="10" cy="10" r="2.5" fill="var(--fg)"/></svg>Quest</div>
-  <div class="nav">${Object.entries(VIEWS).map(([k,l])=>`<button data-go="${k}" class="${k===view?'on':''}"><span>${l}</span><kbd>${VKEYS[k]}</kbd></button>`).join('')}</div>
+  <div class="nav">${Object.entries(VIEWS).map(([k,l])=>`<button data-go="${k}" class="${k===view?'on':''}"><span>${l}</span><kbd>${VKEYS[k]}</kbd></button>`).join('')}<a class="navlink" href="solar.html"><span>Solaranlage</span><kbd>↗</kbd></a></div>
   <div class="side-block">
     <div class="row between"><span class="label">Diese Woche</span><span class="meta" data-live-week>${fmtH(qs)}${tg?' / '+fmtDec(tg)+'h':''}</span></div>
     ${tg?`<div class="prog"><i style="width:${Math.min(100,qs/tg*100)}%"></i></div>`:''}

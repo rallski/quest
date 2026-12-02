@@ -62,6 +62,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .tier .rng{font:600 15px "Archivo Narrow",system-ui,sans-serif;color:var(--mute)}
 .tier ul{margin:0;padding-left:18px;font-size:15px}.tier li{margin-bottom:4px}
 .tier .who{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+.dev{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+.dev th,.dev td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.dev th{font-size:13px;color:var(--mute);font-weight:600;background:var(--soft)}
+.dev td:first-child{font-weight:600;white-space:nowrap}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start}
 .extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
 .extra div{background:var(--soft);border-radius:12px;padding:14px;font-size:15px}
 .extra b{display:block;font-size:17px;margin-bottom:4px}
@@ -78,7 +83,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #todo li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;background:var(--soft);border-radius:10px}
 #todo li::before{content:"";width:20px;height:20px;border:2px solid var(--ink);border-radius:5px;margin-top:2px}
 .warn{border-left:3px solid var(--grid);padding:8px 12px;background:var(--soft);border-radius:0 8px 8px 0;font-size:15px;margin-top:12px}
-@media(max-width:1000px){.two,.tool{grid-template-columns:minmax(0,1fr)}.tiers,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.extra{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.three,.two,.tool{grid-template-columns:minmax(0,1fr)}.tiers,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.extra{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.dash{animation:run 1.4s linear infinite}}
 @keyframes run{to{stroke-dashoffset:-20}}
 </style>
@@ -179,13 +184,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <rect x="95" y="210" width="110" height="30" rx="5" fill="var(--card)" stroke="currentColor"/>
 <text x="150" y="230">Hauptschalter</text>
 <rect x="80" y="254" width="140" height="56" rx="6" fill="var(--grid)"/>
-<text x="150" y="277" font-weight="600" fill="#fff">Stromzähler</text><text x="150" y="295" font-size="11" fill="#fff">rechnet L1–L3 zusammen</text>
+<text x="150" y="277" font-weight="600" fill="#fff">Zähler L+G E320</text><text x="150" y="295" font-size="11" fill="#fff">zweirichtig, L1–L3 summiert</text>
 <ellipse cx="150" cy="346" rx="16" ry="7" fill="none" stroke="var(--wifi)" stroke-width="3"/>
 <path d="M166 346H240" stroke="var(--wifi)" stroke-width="2"/>
 <rect x="240" y="326" width="150" height="40" rx="6" fill="var(--wifi)"/>
-<text x="315" y="344" fill="#fff" font-weight="600">Shelly-Messgerät</text><text x="315" y="359" font-size="11" fill="#fff">Stromzangen um L1–L3</text>
+<text x="315" y="344" fill="#fff" font-weight="600">Shelly Pro 3EM</text><text x="315" y="359" font-size="11" fill="#fff">Stromzangen um L1–L3</text>
 <rect x="95" y="388" width="110" height="34" rx="5" fill="var(--card)" stroke="currentColor"/>
-<text x="150" y="410">FI-Schalter</text>
+<text x="150" y="410">FI 30 mA</text>
 <rect x="450" y="104" width="130" height="44" rx="6" fill="var(--card)" stroke="var(--wifi)" stroke-width="2"/>
 <text x="515" y="122" font-weight="600" fill="var(--wifi)">WLAN-Router</text><text x="515" y="139" font-size="11" fill="var(--mute)">auch zu den Handy-Apps</text>
 </g>
@@ -194,7 +199,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <text x="518" y="250" font-size="12" fill="var(--wifi)">Messwert</text>
 <path d="M580 126H634V694H621" stroke="var(--wifi)" stroke-width="2" stroke-dasharray="3 5" fill="none" marker-end="url(#a2)"/>
 <path d="M80 440H600" stroke="currentColor" stroke-width="4"/>
-<text x="600" y="432" text-anchor="end" font-size="11" fill="var(--mute)">Sicherungen (LS), eine je Stromkreis und Phase</text>
+<text x="600" y="432" text-anchor="end" font-size="11" fill="var(--mute)">Sicherungen Doepke B16, eine je Stromkreis</text>
 <g id="cir"></g>
 <rect x="490" y="640" width="140" height="210" rx="8" fill="none" stroke="var(--green2)" stroke-width="2" stroke-dasharray="6 5"/>
 <text x="560" y="868" text-anchor="middle" font-size="12" fill="var(--mute)">Hütte im Garten</text>
@@ -229,7 +234,25 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <li><b>Speicher mit ready2plugin <span class="tag t-s">Solar</span></b>Gibt bis 800 W ab, mit ready2plugin laut Hersteller bis 2300 W über Schuko.</li>
 </ol>
 
-<div class="two" style="margin-top:28px">
+<h2 style="margin-top:36px">Eure Geräte im Zählerschrank</h2>
+<table class="dev">
+<thead><tr><th>Gerät</th><th>Modell</th><th>Was es macht</th></tr></thead>
+<tbody>
+<tr><td>Stromzähler</td><td>Landis+Gyr E320, Zweirichtungszähler, Baujahr 2025. Gehört dem Messstellenbetreiber.</td><td>Zählt Bezug (Anzeige 1.8.0) und Einspeisung (2.8.0) auf getrennten Zählwerken. Rechnet die drei Phasen im selben Moment zusammen.</td></tr>
+<tr><td>Messgerät</td><td>Shelly Pro 3EM</td><td>Drei Stromzangen um L1, L2, L3 hinter dem Zähler. Misst, was gerade ins Haus fließt oder hinausgeht, und meldet es per WLAN an den Speicher.</td></tr>
+<tr><td>Schraubsicherungen</td><td>3 Stück neben dem Shelly</td><td>Vermutlich die Absicherung der drei Phasen im Zählerschrank, eine pro Phase.</td></tr>
+<tr><td>Kleiner Sicherungsautomat</td><td>ABB S201, B16</td><td>Vermutlich die Stromversorgung für den Shelly.</td></tr>
+<tr><td>Sicherungen im Verteiler</td><td>Doepke DLS 5, B16, rund 30 Stück in drei Reihen</td><td>Eine pro Stromkreis. B16 heißt: löst bei mehr als 16 A aus, das sind etwa 3700 W.</td></tr>
+<tr><td>FI-Schalter</td><td>Doepke DFS 2, 25 A, 30 mA</td><td>Schaltet ab, wenn 30 mA Strom irgendwo falsch abfließen. Sichert nur einen Teil der Stromkreise ab. Ein neuer Stromkreis für die Außensteckdose sollte einen eigenen FI bekommen.</td></tr>
+</tbody></table>
+
+<div class="three" style="margin-top:28px">
+<div>
+<h2>Was verhindert, dass zu viel ins Netz geht?</h2>
+<p>Nicht ready2plugin, das schützt nur die Leitung im Haus. Die 800-W-Grenze am Zähler hält der Speicher selbst ein: Der Shelly meldet laufend, was am Zähler hinausgeht, und der Speicher drosselt sich so, dass es nie mehr als 800 W werden.</p>
+<div class="calc">Haus braucht 0 W, Sonne liefert 1800 W:<br>800 W gehen ins Netz, 1000 W in den Akku. Ist der Akku voll, drosselt der Speicher die Module. 2300 W ins Netz gibt es nicht.</div>
+<p>Wichtig ist, was passiert, wenn der Shelly ausfällt oder das WLAN weg ist. Dann muss der Speicher von selbst auf höchstens 800 W zurückgehen. Das beim Hersteller bestätigen lassen; manche Netzbetreiber wollen genau das als Nachweis sehen.</p>
+</div>
 <div>
 <h2>Warum ready2plugin?</h2>
 <p>Die Sicherung sieht nur den Strom aus dem Zählerschrank, nicht den vom Speicher. Hängen am selben Stromkreis noch andere Geräte, kann sich beides in der Leitung addieren:</p>
@@ -239,7 +262,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <div>
 <h2>Und die drei Phasen?</h2>
 <p>Der Speicher speist nur auf einer Phase ein, zum Beispiel L1. Strom von L1 kommt nicht auf L2 oder L3. Hängen Herdplatten an L2, fließt der Solarstrom physikalisch über L1 zur Straße und der Herd zieht über L2 aus dem Netz.</p>
-<p>Ein phasensaldierender Zähler rechnet beides im selben Moment gegeneinander, auf der Rechnung zählt also nur die Summe. Über die Zeit wird nichts verrechnet: Bezug und Einspeisung laufen auf getrennten Zählwerken. Ob euer Zähler phasensaldierend ist, steht im Datenblatt oder sagt der Messstellenbetreiber.</p>
+<p>Ein phasensaldierender Zähler rechnet beides im selben Moment gegeneinander, auf der Rechnung zählt also nur die Summe. Über die Zeit wird nichts verrechnet: Bezug und Einspeisung laufen auf getrennten Zählwerken. Moderne Zähler wie euer E320 arbeiten so; letzte Sicherheit gibt der Messstellenbetreiber.</p>
 </div>
 </div>
 </section>
@@ -317,14 +340,14 @@ const W=v=>Math.abs(v).toLocaleString("de-DE")+" W";
 const sc=$("sc");
 $("cir").innerHTML=X.map((x,i)=>`<path d="M${x} 440V540" stroke="currentColor" stroke-width="2"/>
 <rect x="${x-24}" y="455" width="48" height="22" rx="3" fill="var(--card)" stroke="currentColor"/>
-<text x="${x}" y="470" text-anchor="middle" font-size="11" fill="currentColor">${i?"LS":"3× LS"}</text>
+<text x="${x}" y="470" text-anchor="middle" font-size="11" fill="currentColor">${i?"B16":"3× B16"}</text>
 <rect x="${x-48}" y="540" width="96" height="72" rx="6" fill="var(--card)" stroke="currentColor"/>
 <text x="${x}" y="562" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">${N[i]}</text>
 <text x="${x}" y="578" text-anchor="middle" font-size="11" fill="var(--mute)">${D[i]}</text>
 <text id="c${i}" x="${x}" y="599" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor"></text>`).join("")+
 `<path d="M560 440V540" stroke="var(--sun)" stroke-width="3"/>
 <rect x="540" y="455" width="40" height="22" rx="3" fill="var(--card)" stroke="var(--sun)"/>
-<text x="560" y="470" text-anchor="middle" font-size="11" fill="var(--sun)">LS</text>
+<text x="560" y="470" text-anchor="middle" font-size="11" fill="var(--sun)">B16</text>
 <rect x="516" y="540" width="88" height="56" rx="6" fill="var(--card)" stroke="var(--sun)" stroke-width="2"/>
 <text x="560" y="562" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Steckdose</text>
 <text x="560" y="578" text-anchor="middle" font-size="11" fill="var(--mute)">außen, an L1</text>`;
